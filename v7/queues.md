@@ -7,7 +7,7 @@ Description: Add delayed jobs to be run at a later date.
 
 The TypeRocket queues system allows code execution to happen at a later time. For example, some long-running tasks like sending email with `wp_mail()` can slow down an HTTP request's response time while it waits for PHP to send the email. By using TypeRocket queues and jobs, you can dispatch the sending of the email for a later time, thus significantly increasing the response time of an otherwise slow request.
 
-The job and queue system is build on top of the [WooCommerce Action Scheduler](https://actionscheduler.org/) because it is widely used and does not create collisions like other composer packages.
+The job and queue system is built on top of the [WooCommerce Action Scheduler](https://actionscheduler.org/) because it is widely used and does not create collisions like other composer packages.
 
 ## Getting Started
 
@@ -31,7 +31,7 @@ To start using the queues and jobs system, you first need to add the `TypeRocket
 
 ## Jobs
 
-Jobs are PHP classes that are designed to run at a later time once they are dispatched. When a job is dispatched it enters the queue system and the queue system will run jobs added to it using [WP CRON](https://developer.wordpress.org/plugins/cron/). To create a job class sue the galaxy CLI command:
+Jobs are PHP classes that are designed to run at a later time once they are dispatched. When a job is dispatched it enters the queue system and the queue system will run jobs added to it using [WP CRON](https://developer.wordpress.org/plugins/cron/). To create a job class, use the Galaxy CLI command:
 
 ```bash
 php galaxy make:job MyFirstJob

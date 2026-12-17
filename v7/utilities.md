@@ -101,7 +101,7 @@ use \TypeRocket\Utility\Arr;
 $array = [ 'name' => 'kevin'];
  
 $location = Arr::format('name', $array, function($value) {
-    return ucfirst($value)
+    return ucfirst($value);
 });
 // 'Kevin'  - $location
 // [ 'name' => 'Kevin']  - $array
@@ -120,7 +120,7 @@ $array = [
 ];
  
 $location = Arr::format('people.*.name', $array, function($value) {
-    return ucfirst($value)
+    return ucfirst($value);
 });
 // null  - $location
 // [ 'people' => [ [ 'name' => 'Kevin'], [ 'name' => 'Jim'] ] ]  - $array
@@ -133,7 +133,7 @@ The `Arr::get()` method retrieves a value from a deeply nested array using dot n
 ```php
 use \TypeRocket\Utility\Arr;
 
-$array = ['products' => ['mic' => ['price' => 99]];
+$array = ['products' => ['mic' => ['price' => 99]]];
  
 Arr::get($array, 'products.mic.price');
 // 99
@@ -1094,7 +1094,7 @@ $product->name = 'mic';
 $product->price = 99;
 $product->type = null;
 
-$array = ['products' => [$product];
+$array = ['products' => [$product]];
  
 Data::get($array, 'products.0.price');
 // 99
@@ -1191,7 +1191,7 @@ The `Data::nil()` method allows for chaining a number of property lookups withou
 use TypeRocket\Utility\Data;
 
 $value = new \stdClass;
-$value->name = 'Kevin'
+$value->name = 'Kevin';
 
 Data::nil($value)['name']->get();
 // null
@@ -1202,10 +1202,10 @@ Data::nil($value)->name->get();
 Data::nil($value)['one']->two->three; 
 // Nil  - object
 
-Data::nil($value)->one->['two']->three; 
+Data::nil($value)->one['two']->three;
 // Nil  - object
 
-Data::nil($value)->one->['two']->three->get();
+Data::nil($value)->one['two']->three->get();
 // null
 ```
 

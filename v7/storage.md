@@ -50,7 +50,7 @@ You can log to a custom stack as well.
 
 ## Downloads
 
-[Send files to a client for a download](/docs/v7/downloads/) using a custom route you can sue the `download()` method.
+[Send files to a client for a download](/docs/v7/downloads/) through a custom route using the `download()` method.
 
 ```php
 tr_route()->get()->on('my-path', function() {

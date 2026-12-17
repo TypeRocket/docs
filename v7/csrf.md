@@ -15,7 +15,7 @@ class Kernel extends HttpKernel
             [],
         'http' =>
             [ \App\Http\Middleware\VerifyNonce::class ],
-        ...
+        // Other middleware.
     ];
 }
 ```

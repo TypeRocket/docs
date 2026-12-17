@@ -126,7 +126,7 @@ $book->setTitlePlaceholder('Enter book title here');
 
 ## Forms and Fields
 
-There are 4 place to add custom content within the `<form>` element for each post type. You can open up these sections with 4 different methods: `setTitleForm()` for after the title, `setTopForm()` for before the title, `setBottomForm()` for the very bottom and `setEditorForm()` for after the editor.
+There are four places to add custom content within the `<form>` element for each post type. You can open up these sections with 4 different methods: `setTitleForm()` for after the title, `setTopForm()` for before the title, `setBottomForm()` for the very bottom and `setEditorForm()` for after the editor.
 
 Take a look at opening up a content section after the title area.
 

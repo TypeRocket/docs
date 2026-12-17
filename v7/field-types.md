@@ -154,7 +154,7 @@ $form->checkboxes('Settings')->setOptions([
   'email_notifications' => [
     'text' => 'Send me notifications by email.',
     'default' => true
-  ]
+  ],
   'email_marketing'=> [
     'text' => 'Send me marketing emails.',
     'default' => false
@@ -242,7 +242,7 @@ You can also set the [WordPress editor internal settings](https://codex.wordpres
 For example, turning off the media buttons.
 
 ```php
-$wpEditor->setSetting('options', ['media_buttons' => false])
+$wpEditor->setSetting('options', ['media_buttons' => false]);
 ```
 Example of editor with all buttons like in post edit form
 
@@ -353,7 +353,7 @@ Any of [these mime types](https://codex.wordpress.org/Function_Reference/get_all
 ### Button Text
 
 ```php
-$file->setSetting('button', 'Insert File')
+$file->setSetting('button', 'Insert File');
 ```
 
 ## File Upload
@@ -369,7 +369,7 @@ When the field is attached to a form it will make that form `multipart/form-data
 You can add `multipart/form-data` support to your form directly using:
 
 ```php
-$form->allowFileUploads()
+$form->allowFileUploads();
 echo $form->open();
 echo $form->close();
 ```
@@ -430,7 +430,7 @@ $gallery = $form->gallery('Gallery');
 ### Button Text
 
 ```php
-$gallery->setSetting('button', 'Insert Images')
+$gallery->setSetting('button', 'Insert Images');
 ```
 
 ## Items
@@ -700,6 +700,6 @@ To add components to these fields see the [Page Builder plugin documentation](/d
 
 *Note: Your usage of the matrix and builder fields may require you to increase PHP's `max_input_vars`.*
 
-## Repater, Builder, Matrix JavaScript Hook
+## Repeater, Builder, Matrix JavaScript Hook
 
 You can also use the [javascript hooks](/docs/v7/javascript-hooks/) to do something when a repeater, matrix, or builder field group is added.

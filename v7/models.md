@@ -723,9 +723,7 @@ $pages = (new App\Models\Page)
     ->get();
 ```
 
-Limiting the number of items eager loaded is not yet possible. If you need this feature, you can [create your own eager loading system](https://kevdees.com/raw-php-and-mysql-eager-loading/) until WordPress adds support for MySQL 8.
-
-*Note: You can not limit the number of items on eager loaded relationships using `take` or another method. MySQL 8 has support for `ROW_NUMBER` which would make this possible, but WordPress does not support MySQL 8.*
+TypeRocket does not apply `take()` as a per-parent limit when eager loading relationships. If you need a per-parent limit, use a custom query.
 
 ### After Initial Query
 
@@ -975,7 +973,7 @@ use \TypeRocket\Utility\Sanitize;
 class Doc extends Model
 {
     protected $connection = 'alt';
-    
-    ...
+
+    // Other model properties and methods.
 }
 ```

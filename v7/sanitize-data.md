@@ -82,7 +82,7 @@ echo \TypeRocket\Utility\Sanitize::underscore( $value );
 
 Will output,
 
-```php
+```text
 first_name
 ```
 
@@ -97,6 +97,6 @@ echo \TypeRocket\Utility\Sanitize::dash( $value );
 
 Will output,
 
-```php
+```text
 first-name
 ```

@@ -20,7 +20,7 @@ foreach( $posts as $post ) {
 
 Will output,
 
-```php
+```text
 'App\Models\Post'
 'App\Models\Post'
 'App\Models\Post'

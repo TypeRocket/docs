@@ -37,7 +37,7 @@ To enable route-templates you need to register the `\TypeRocket\Pro\Services\Tem
     '\TypeRocket\Services\MailerService',
     '\TypeRocket\Pro\Services\TemplateRouter', // add the template router
     
-    ...
+    // Other services.
 ],
 ```
 

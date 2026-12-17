@@ -136,7 +136,7 @@ get_footer();
 
 While this approach works fine, now that we are using the MVC pattern and TypeRocket views, we can dry up the template code skipping the WordPress loop, and its helper functions like `get_header()`, `the_title()`, or `the_content()` altogether. By drying up our views, we can avoid many of the issues and the clutter that often slows down development or breaks the site entirely.
 
-Lets dry thing things up a bit using models and come back to the `single.php` view file once we have the `Post` model configured.
+Configure the `Post` model first, then return to the `single.php` view.
 
 ## Post Model
 
@@ -208,7 +208,7 @@ if($posts) :
 foreach($posts as $post) :
 	echo '<h1>' . $post->title() . '</h1>';
 	echo $post->content();
-endwhile;
+endforeach;
 endif;
 
 get_footer();
@@ -250,7 +250,7 @@ if($posts) :
 foreach($posts as $post) :
 	echo '<h1>' . $post->title() . '</h1>';
 	echo $post->content();
-endwhile;
+endforeach;
 endif;
 ```
 
@@ -279,11 +279,11 @@ if($posts) :
 foreach($posts as $post) :
 	echo '<h1>' . $post->title() . '</h1>';
 	echo $post->content();
-endwhile;
+endforeach;
 endif;
 
 $this->section('scripts');
-echo '<script>alert('hi')</script>';
+echo "<script>alert('hi')</script>";
 $this->end();
 ```
 
@@ -320,11 +320,11 @@ if($posts) :
 foreach($posts as $post) :
     // resources/views/blog/post-content.php
     $this->include('blog.post-content', ['post' => $post]);
-endwhile;
+endforeach;
 endif;
 
 $this->section('scripts');
-echo '<script>alert('hi')</script>';
+echo "<script>alert('hi')</script>";
 $this->end();
 ```
 

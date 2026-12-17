@@ -35,7 +35,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyNonce::class,
             \TypeRocket\Http\Middleware\CheckSpamHoneypot::class,
         ],
-        ...
+        // Other middleware.
     ];
 }
 ```

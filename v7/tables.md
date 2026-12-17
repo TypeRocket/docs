@@ -20,10 +20,10 @@ echo $table;
 
 ## Custom Model
 
-You can set the model manually as well manually for totally custom tables.
+You can set the model manually for custom tables.
 
 ```php
-$table = tr_tables(new \App\Model\Posts);
+$table = tr_table(new \App\Models\Posts);
 echo $table;
 ```
 

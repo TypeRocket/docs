@@ -51,7 +51,7 @@ You can customize the location the file logger saves log files by defining the `
 ```php
 add_filter('typerocket_log_file', function($file, $folder, $message, $options) {
     return $file;
-}, 10, 4)
+}, 10, 4);
 ```
 
 ### Options

@@ -114,45 +114,22 @@ class PersonController extends Controller
 }
 ```
 
-While model classes have the `can()` method for quickly load a policy, other classes do not have a `can()` method. For all other classes you can use the `tr_auth()` function to locate its mapped policy.
+Use the model's `can()` method to check its registered policy. Pass an authenticated user as the second argument when you need to check access for that user.
 
 ```php
-// We use a model here but it 
-// can be any mapped class
 $person = (new \App\Models\Person)->find($id);
 
-// Check if the current user
-// can read the model
-if(!tr_auth('read', $person)) { 
-   throw new \Exception('Access denied.');
+if (!$person || !$person->can('read', $user)) {
+    throw new \RuntimeException('Access denied.');
 }
 ```
 
-Or, check a specific user's access.
+For an object outside the model layer, resolve the authorizer service and pass it the authenticated user, object, and policy action. Pass a policy instance as the fourth argument to use it for this check.
 
 ```php
-// We use a model here but it 
-// can be any mapped class
-$person = (new \App\Models\Person)->find($id);
-$user = (new \App\Models\User)->find($id);
+$auth = tr_container(\TypeRocket\Services\AuthorizerService::ALIAS);
 
-// Check mapped policy
-if(!tr_auth('read', $person, $user)) {
-   throw new \Exception('Access denied.');
-}
-```
-
-Or, override the mapped policy looked up.
-
-```php
-// We use a model here but it 
-// can be any mapped class
-$person = (new \App\Models\Person)->find($id);
-$user = (new \App\Models\User)->find($id);
-$policy = new \App\Auth\PersonPolicy;
-
-// Override mapped policy
-if(!tr_auth('read', $person, $user, $policy)) {
-   throw new \Exception('Access denied.');
+if (!$auth->auth($user, $resource, 'read')) {
+    throw new \RuntimeException('Access denied.');
 }
 ```

@@ -19,7 +19,7 @@ $download->send();
 
 ## From Route
 
-Send files using a custom route you can sue the `download()` method.
+Use the `download()` method to send files from a custom route.
 
 ```php
 tr_route()->get()->on('my-path', function() {
@@ -29,7 +29,7 @@ tr_route()->get()->on('my-path', function() {
 
 ## From Storage
 
-Send files to a client from [storage](/docs/v7/storage/) using a custom route you can sue the `download()` method.
+Use the `download()` method to send files from [storage](/docs/v7/storage/) through a custom route.
 
 ```php
 tr_route()->get()->on('my-path', function() {

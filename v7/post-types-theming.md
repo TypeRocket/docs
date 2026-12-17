@@ -63,7 +63,7 @@ The code hint in this case is:
 tr_post_field("job_title");
 ```
 
-Lets set the text for the full name and job title in the archives page loop.
+Set the text for the full name and job title in the archives page loop.
 
 Remember the full name is `the_title()`.
 

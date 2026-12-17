@@ -34,7 +34,7 @@ To install TypeRocket as a "Basic Plugin" we put together some quick videos to h
 - [Pro Plugin: Fully Featured](https://youtu.be/QZZkVCtUCbo)
 - [Free Plugin: Free Features Only](https://youtu.be/JNbSneZXBm4)
 
-With TypeRocket installed you are almost ready to start coding. The last step is to create your application override folders within your active theme. The override folders are used to store your custom code (if your theme auto updates be careful no to lose your code during an update). Depending on your needs your code could be controllers, models, views, or other PHP classes.
+With TypeRocket installed you are almost ready to start coding. The last step is to create your application override folders within your active theme. The override folders are used to store your custom code (if your theme auto updates be careful not to lose your code during an update). Depending on your needs your code could be controllers, models, views, or other PHP classes.
 
 We recommend downloading and installing [the official TypeRocket starter theme](https://github.com/TypeRocket/theme) for new projects. You will need to install the TypeRocket override folders for the theme to work.
 

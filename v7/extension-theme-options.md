@@ -108,14 +108,14 @@ For a textarea you can use `nl2br()` or `wpautop()`. Because `wpautop()` adds `<
 
 ```php
 // sidebar.php
-$about = tr_options_field('my_theme_options.company_info');
+$about = tr_option_field('my_theme_options.company_info');
 echo wpautop(esc_html($about));
 ```
 
 Or,  for rich HTML content.
 
 ```php
-echo tr_options_field('html:my_theme_options.company_info');
+echo tr_option_field(':html:my_theme_options.company_info');
 ```
 
 ### Advanced fields

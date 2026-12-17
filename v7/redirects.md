@@ -111,13 +111,7 @@ To block fields from being returned, use the second argument.
 $redirect->withOldFields( ['field_name' => 'The field value'], ['field_name'] );
 ```
 
-Get the fields.
-
-```php
-// Using this might keep you Form class
-// from accessing old field data. 
-tr_old_fields();
-```
+Use `tr_cookie()->oldFields(false)` to inspect the old fields while keeping them available to the form.
 
 ## With Message
 

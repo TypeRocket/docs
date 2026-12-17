@@ -128,7 +128,7 @@ $mail->attachments($attachments);
 
 ## Driver
 
-If you do not want to use the default mail driver your can specify a different one.
+If you do not want to use the default mail driver, you can specify a different one.
 
 ```php
 $mail->driver(new TypeRocket\Pro\Utility\Mailers\MailgunMailDriver);

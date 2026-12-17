@@ -122,7 +122,7 @@ If you are using TypeRocket Pro and have composer access with your license you c
 
 ### 1. Install
 
-After you a [TypeRocket Pro account](https://typerocket.com/account/) run these commands to enable TypeRocket Pro from composer:
+Once you have a [TypeRocket Pro account](https://typerocket.com/account/) run these commands to enable TypeRocket Pro from composer:
 
 ```
 composer create-project --prefer-dist typerocket/typerocket typerocket '^7.0'

@@ -57,7 +57,7 @@ Then register the service to your `app.services` config file.
 ],
 ``` 
 
-You can then access the service instance using `tr_service('MyService')`. If your service is outside the `App\Services` namespace, use the `tr_container()` function and pass the full class name.
+Resolve the service with `tr_container(\App\Services\MyService::class)`.
 
 ## Application DI Container
 

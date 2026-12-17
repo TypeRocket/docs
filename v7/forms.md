@@ -39,12 +39,12 @@ When TypeRocket generates your opening tag (you should not always echo opening a
 
 Here is an abbreviated version of what you can expect if no data was passed into the `Form` instance:
 
-```php
-<form action="/my-url">  
+```html
+<form method="post" action="/my-url">
  <input type="hidden" name="_method">  
  <input type="hidden" name="_tr_nonce_form" value="bca143cc000">  
  <input type="text" name="tr[post_title]">  
- <textarea type="text" name="tr[post_content]"></textarea>  
+ <textarea name="tr[post_content]"></textarea>
 </form>
 ```
 
@@ -52,7 +52,7 @@ Here is an abbreviated version of what you can expect if no data was passed into
 
 In the case of a custom post type, the HTML `<form>` is already created for you on the post edit page. All you want to do is add fields. You do not need to create a `<form>`; nor should you. You cannot have a `<form>` inside a `<form>`.
 
-Take a scenario where you want to add fields to a custom post type through `setTitleForm()` method. Take a look at an example `From` inside a custom post type, "book":
+Take a scenario where you want to add fields to a custom post type through `setTitleForm()` method. Take a look at an example form inside a custom post type, "book":
 
 ```php
 tr_post_type('Book')->setTitleForm(function(){
