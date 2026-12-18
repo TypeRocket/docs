@@ -4,23 +4,64 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TypeRocket Documentation</title>
+    <script>
+        try {
+            const theme = localStorage.getItem('typerocket-docs-theme');
+            if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch {}
+    </script>
     <link rel="stylesheet" href="./viewer.css">
     <script type="module" src="./viewer.js"></script>
 </head>
 <body>
     <a class="skip" href="#article">Skip to article</a>
-    <header>
-        <a href="./">TypeRocket Docs</a>
-        <label>Version <select id="version"></select></label>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="./" aria-label="TypeRocket Docs home">
+                <img class="brand-light" src="./typerocket-logo-purple.svg" width="132" height="28" alt="TypeRocket">
+                <img class="brand-dark" src="./typerocket-logo.svg" width="132" height="28" alt="TypeRocket">
+                <span>Docs</span>
+            </a>
+            <button class="search-trigger" id="open-search" type="button" aria-haspopup="dialog" disabled>
+                <span class="search-icon" aria-hidden="true"></span>
+                <span>Search docs</span>
+                <kbd id="search-shortcut">Ctrl K</kbd>
+            </button>
+            <div class="header-controls">
+                <span class="version-control">
+                    <select id="version" name="version" aria-label="Documentation version"></select>
+                </span>
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme">
+                    <span aria-hidden="true" class="theme-icon"></span>
+                </button>
+            </div>
+        </div>
     </header>
     <div class="layout">
-        <details open>
-            <summary>Contents</summary>
+        <details id="sidebar" open>
+            <summary>Browse documentation</summary>
             <nav id="navigation" aria-label="Documentation"></nav>
         </details>
         <main id="article" tabindex="-1" aria-busy="true">
             <p role="status">Loading documentation…</p>
         </main>
+        <aside id="outline" hidden>
+            <nav aria-label="On this page">
+                <h2>On this page</h2>
+                <ul></ul>
+            </nav>
+        </aside>
     </div>
+    <dialog id="search-dialog" aria-label="Search documentation">
+        <div class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" id="search-query" name="q" aria-label="Search documentation" placeholder="Search docs…" autocomplete="off" autofocus>
+            <button id="close-search" type="button" aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-content">
+            <p id="search-status" role="status"></p>
+            <ul id="search-results" aria-label="Search results"></ul>
+        </div>
+    </dialog>
 </body>
 </html>

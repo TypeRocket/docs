@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const dist = new URL('../dist/', import.meta.url);
 const port = 4173;
-const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json' };
+const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml' };
 
 if (!existsSync(new URL('preview/index.html', dist))) {
     console.error('Run npm run build to generate the docs preview.');
@@ -19,7 +19,7 @@ createServer((request, response) => {
     }
 
     const entry = path === '/preview/' ? '/preview/index.html' : path;
-    if (!/^\/(?:[a-f0-9]{64}\.html|preview\/(?:index\.html|viewer\.(?:css|js)|catalog\.json))$/.test(entry)) {
+    if (!/^\/(?:[a-f0-9]{64}\.html|preview\/(?:index\.html|viewer\.(?:css|js)|search\.js|(?:catalog|search-v[0-9]+)\.json|typerocket-logo(?:-purple)?\.svg))$/.test(entry)) {
         response.writeHead(404).end('Not found');
         return;
     }

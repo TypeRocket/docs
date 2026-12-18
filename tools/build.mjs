@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createHighlighterCore } from 'shiki/core';
@@ -95,12 +95,33 @@ function compileCode(html) {
         });
 }
 
+function searchText(html) {
+    const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: ' ' };
+    return html
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&(amp|lt|gt|quot|apos|#39|nbsp);/g, (_, name) => entities[name])
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function searchSections(slug, title, html) {
+    const headings = [...html.matchAll(/<h[2-6]>\s*<a id="([^"]+)"[^>]*>.*?<\/a>(.*?)<\/h[2-6]>/gs)];
+    return [ { slug, title, text: searchText(html.slice(0, headings[0]?.index ?? html.length)) },
+        ...headings.map((heading, index) => ({
+            slug, title, anchor: heading[1], section: searchText(heading[2]),
+            text: searchText(html.slice(heading.index + heading[0].length, headings[index + 1]?.index ?? html.length)),
+        })),
+    ];
+}
+
 const compiled = new Map();
 const catalog = {};
+const search = {};
 let articles = 0;
 for (const version of versions) {
     const directory = join(docs, version.name);
     const pages = {};
+    search[version.name] = [];
     const groups = [];
     let group;
     for (const line of readFileSync(join(directory, '_navigation.md'), 'utf8').split(/\r?\n/)) {
@@ -125,6 +146,7 @@ for (const version of versions) {
         const slug = file.name.slice(0, -3);
         const title = readFileSync(join(directory, file.name), 'utf8').match(/^Title: (.+)$/m)?.[1];
         pages[slug] = { title: title ?? slug, hash: result.hash };
+        search[version.name].push(...searchSections(slug, pages[slug].title, result.html));
         articles++;
     }
     catalog[version.name] = { pages, groups };
@@ -149,8 +171,15 @@ for (const file of readdirSync(cache, { withFileTypes: true })) {
 }
 const preview = join(cache, 'preview');
 mkdirSync(preview, { recursive: true });
-for (const file of ['index.html', 'viewer.css', 'viewer.js']) {
+for (const file of ['index.html', 'viewer.css', 'viewer.js', 'search.js']) {
     copyFileSync(new URL('./viewer/' + file, import.meta.url), join(preview, file));
+}
+const imageDir = resolve(dirname(renderer), '../../../public/img');
+for (const logo of ['typerocket-logo.svg', 'typerocket-logo-purple.svg']) {
+    copyFileSync(join(imageDir, logo), join(preview, logo));
+}
+for (const [version, entries] of Object.entries(search)) {
+    writeFileSync(join(preview, 'search-' + version + '.json'), JSON.stringify(entries));
 }
 writeFileSync(join(preview, 'catalog.json'), JSON.stringify(catalog));
 

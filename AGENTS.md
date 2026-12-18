@@ -35,4 +35,4 @@ The first upload backs up the previous Git checkout with the old files. Use the 
 
 Run `npm run preview` and open `http://127.0.0.1:4173/preview/`. Run `npm run build` first and rebuild after editing Markdown to refresh both the fragments and the preview catalog. Static hosting can serve `dist/` and link to `preview/`.
 
-The standalone viewer lives in `tools/viewer/` and builds into `dist/preview/`. The TypeRocket.com theme uses the hash-named fragments in `dist/` directly.
+The standalone viewer lives in `tools/viewer/` and builds into `dist/preview/`. It searches the selected docs version using a generated JavaScript-readable index of titles, headings, and article text. The TypeRocket.com theme uses the hash-named fragments in `dist/` directly.
