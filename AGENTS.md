@@ -29,7 +29,7 @@ Deploy the compatible theme before the first release using this layout. Upload t
 
 Keep `deploy-typerocket-docs.sh` and `TypeRocket-Kinsta-Deployment.md` beside the Kinsta Galaxy launcher. Run `bash ./deploy-typerocket-docs.sh --check <uploaded-docs.zip>` before deployment, then run it again without `--check` when ready. Galaxy continues to use Pro v5 on Kinsta.
 
-The first upload backs up the previous Git checkout with the old files. Use the upload workflow for subsequent releases. Galaxy imports the version directories in PHP. Algolia rebuilds the live index from the imported records, including V7. Both commands run on Kinsta with its configured credentials. The theme reads the matching fragments from `~/docs/dist/`.
+The deployment backs up the previous bundle under `~/docs-backups/`. Use the upload workflow for subsequent releases. Galaxy imports the version directories in PHP. Algolia rebuilds the live index from the imported records, including V7. Both commands run on Kinsta with its configured credentials. The theme reads matching fragments from `~/public/wp-content/typerocket-storage/docs/dist/`. Install and verify the Nginx HTTP access block for `/wp-content/typerocket-storage/` before publishing to that directory.
 
 ## Preview the docs as a standalone site
 

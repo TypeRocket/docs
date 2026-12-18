@@ -13,7 +13,7 @@ Before getting started, be sure your setup supports [the TypeRocket system and b
 
 TypeRocket v7 Open is free to use forever. To install TypeRocket as a plugin you can [checkout this video](https://www.youtube.com/watch?v=JNbSneZXBm4) or you can follow these steps:
 
-1. Download the v7 Open plugin ZIP from the [TypeRocket website](https://typerocket.com/) when it is available.
+1. [Download the TypeRocket v7 Open plugin ZIP](https://typerocket.com/downloads/v7).
 2. Install the plugin into your WordPress site.
 3. Turn on pretty URLs.
 4. Optionally [add override folders to customize your installation](/docs/v7/install-via-plugin/#section-create-override-folders).
