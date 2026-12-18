@@ -1,0 +1,157 @@
+import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { createHighlighterCore } from 'shiki/core';
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
+import bash from '@shikijs/langs/shellscript';
+import css from '@shikijs/langs/css';
+import git from '@shikijs/langs/git-commit';
+import html from '@shikijs/langs/html';
+import http from '@shikijs/langs/http';
+import javascript from '@shikijs/langs/javascript';
+import json from '@shikijs/langs/json';
+import nginx from '@shikijs/langs/nginx';
+import php from '@shikijs/langs/php';
+import python from '@shikijs/langs/python';
+import ruby from '@shikijs/langs/ruby';
+import scss from '@shikijs/langs/scss';
+import sql from '@shikijs/langs/sql';
+import twig from '@shikijs/langs/twig';
+import yaml from '@shikijs/langs/yaml';
+
+const theme = {
+    name: 'typerocket',
+    type: 'light',
+    colors: { 'editor.foreground': '#232527', 'editor.background': '#ffffff' },
+    tokenColors: [
+        { scope: ['comment', 'punctuation'], settings: { foreground: '#999999' } },
+        { scope: ['string', 'entity.other.attribute-name.class.css'], settings: { foreground: '#397d45' } },
+        { scope: ['keyword', 'storage'], settings: { foreground: '#0077aa' } },
+        { scope: ['keyword.operator'], settings: { foreground: '#555555' } },
+        { scope: ['constant', 'entity.name.tag', 'entity.other.attribute-name', 'support.type.property-name'], settings: { foreground: '#af4864' } },
+        { scope: ['variable'], settings: { foreground: '#3a7cdf' } },
+        { scope: ['entity.name.function', 'support.function'], settings: { foreground: '#8150aa' } },
+    ],
+};
+
+const docs = fileURLToPath(new URL('../', import.meta.url));
+const renderers = ['wordpress', 'public'].map(directory =>
+    resolve(docs, '..', directory, 'wp-content/themes/typerocket/resources/assets/highlight/render.php'),
+);
+const renderer = process.argv[2] ?? renderers.find(path => existsSync(path));
+const phpBinary = process.argv[3] ?? 'php';
+
+if (!renderer || !existsSync(renderer)) {
+    throw new Error('TypeRocket theme renderer not found. See AGENTS.md for the local checkout layout.');
+}
+
+const cache = join(docs, 'dist');
+const versions = readdirSync(docs, { withFileTypes: true }).filter(
+    entry => entry.isDirectory() && /^v[0-9]+$/.test(entry.name),
+);
+if (!versions.length) throw new Error('No version directories in ' + docs);
+
+const highlighter = await createHighlighterCore({
+    engine: createJavaScriptRegexEngine(),
+    themes: [theme],
+    langs: [bash, css, git, html, http, javascript, json, nginx, php, python, ruby, scss, sql, twig, yaml],
+});
+
+const languages = new Set(highlighter.getLoadedLanguages());
+const entities = {
+    '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#039;': "'", '&#39;': "'",
+};
+const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+let highlighted = 0;
+
+function compileCode(html) {
+    // CommonMark escapes code text, so '<' can only belong to surrounding markup.
+    return html.replace(/(<pre><code class="language-([\w+-]+)">)([^<]*)(<\/code><\/pre>)/g,
+        (original, open, label, contents, close) => {
+            const lang = label.toLowerCase();
+            if (!languages.has(lang)) return original;
+
+            const code = contents.replace(/&(?:amp|lt|gt|quot|#039|#39);/g, entity => entities[entity]);
+            const addTag = lang === 'php' && !/<\?(?:php\b|=)/i.test(code);
+            const { tokens } = highlighter.codeToTokens(addTag ? '<?php\n' + code : code, {
+                lang,
+                theme: theme.name,
+            });
+            const lines = tokens.slice(addTag ? 1 : 0);
+            if (lines.map(line => line.map(token => token.content).join('')).join('\n') !== code) {
+                return original;
+            }
+
+            highlighted++;
+            return open + lines.map(line => line.map(token => {
+                const text = token.content.replace(/[&<>]/g, char => escaped[char]);
+                return token.color && token.color.toLowerCase() !== '#232527'
+                    ? '<span style="color:' + token.color + '">' + text + '</span>'
+                    : text;
+            }).join('')).join('\n') + close;
+        });
+}
+
+const compiled = new Map();
+const catalog = {};
+let articles = 0;
+for (const version of versions) {
+    const directory = join(docs, version.name);
+    const pages = {};
+    const groups = [];
+    let group;
+    for (const line of readFileSync(join(directory, '_navigation.md'), 'utf8').split(/\r?\n/)) {
+        const heading = line.match(/^# (.+)$/);
+        const link = line.match(/^\s*- ([\w-]+): (.+)$/);
+        if (heading) {
+            group = { title: heading[1], links: [] };
+            groups.push(group);
+        } else if (link && group) {
+            group.links.push({ slug: link[1], title: link[2] });
+        }
+    }
+
+    for (const file of readdirSync(directory, { withFileTypes: true })) {
+        if (!file.isFile() || file.name.startsWith('_') || file.name.startsWith('.') || !file.name.endsWith('.md')) continue;
+        const rendered = execFileSync(phpBinary, ['-d', 'display_errors=stderr', renderer, join(directory, file.name)], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+        });
+        const result = JSON.parse(rendered);
+        if (!compiled.has(result.hash)) compiled.set(result.hash, compileCode(result.html));
+        const slug = file.name.slice(0, -3);
+        const title = readFileSync(join(directory, file.name), 'utf8').match(/^Title: (.+)$/m)?.[1];
+        pages[slug] = { title: title ?? slug, hash: result.hash };
+        articles++;
+    }
+    catalog[version.name] = { pages, groups };
+}
+
+mkdirSync(cache, { recursive: true });
+for (const [hash, html] of compiled) {
+    const destination = join(cache, hash + '.html');
+    const temporary = destination + '.' + randomUUID() + '.tmp';
+    try {
+        writeFileSync(temporary, html, { flag: 'wx' });
+        renameSync(temporary, destination);
+    } finally {
+        rmSync(temporary, { force: true });
+    }
+}
+// Remove old generated fragments only after the new build has been written.
+for (const file of readdirSync(cache, { withFileTypes: true })) {
+    if (file.isFile() && /^[a-f0-9]{64}\.html$/.test(file.name) && !compiled.has(file.name.slice(0, -5))) {
+        rmSync(join(cache, file.name));
+    }
+}
+const preview = join(cache, 'preview');
+mkdirSync(preview, { recursive: true });
+for (const file of ['index.html', 'viewer.css', 'viewer.js']) {
+    copyFileSync(new URL('./viewer/' + file, import.meta.url), join(preview, file));
+}
+writeFileSync(join(preview, 'catalog.json'), JSON.stringify(catalog));
+
+console.log(`Compiled ${articles} articles and highlighted ${highlighted} code blocks in ${cache}.`);

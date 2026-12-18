@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "preview": "node tools/preview.mjs"
+  },
+  "devDependencies": {
+    "shiki": "^4.0.0"
+  }
+}

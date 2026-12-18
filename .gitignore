@@ -9,3 +9,8 @@ Thumbs.db
 .build
 .vscode
 
+# Local docs build dependencies
+/node_modules/
+
+# Generated docs and standalone preview
+/dist/
