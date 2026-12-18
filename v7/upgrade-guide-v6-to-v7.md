@@ -10,12 +10,13 @@ TypeRocket v7 builds on v6. Keep your application code, custom fields, database,
 - Move both your web server and command-line PHP to **PHP 8.4 or later**. Core supports PHP 8.5 as well.
 - If you use the **TypeRocket Pro plugin ZIP**, update to **WordPress 7.2 or later** before activating v7.
 - Check your other Composer dependencies and any application subclasses listed under [Compatibility Changes](#section-compatibility-changes).
+- If your Pro license is for a release older than 6.1, check whether your account requires [intermediate license upgrades](/docs/v7/upgrade-pro-license-v6-to-v7/) before moving to Sculptor.
 
 ## Upgrade a Plugin Installation
 
-Download the v7 ZIP for your edition and install it in the WordPress admin. Get a Pro ZIP from your [TypeRocket account](/account/). If WordPress installs v7 alongside v6, deactivate v6 before activating v7.
+Download the v7 ZIP for your edition and install it in the WordPress admin. Get a Pro ZIP from your [TypeRocket account](/account/). On a compatible site, you can activate Sculptor while TypeRocket Pro v6 is still active. On the next request, v7 takes over and v6 shows as **Inactive Install**.
 
-Keep the files you own in your theme or WordPress root. If you copied the Galaxy launcher and your `galaxy-config.php` names a versioned plugin directory, point it to the new plugin's `typerocket` folder. For Pro, follow the v7 plugin's license activation instructions. See [Plugin Install](/docs/v7/install-via-plugin/).
+Keep the files you own in your theme or WordPress root. If you copied the Galaxy launcher and your `galaxy-config.php` names a versioned plugin directory, point it to the new plugin's `typerocket` folder. If you are coming from Pro v6, [upgrade your license in your TypeRocket account](/docs/v7/upgrade-pro-license-v6-to-v7/) before activating the license in WordPress. See [Plugin Install](/docs/v7/install-via-plugin/) for installation and activation details.
 
 ## Upgrade a Composer Installation
 

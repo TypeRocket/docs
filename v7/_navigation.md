@@ -1,6 +1,7 @@
 # Getting Started
 - get-started: Getting Started
 - upgrade-guide-v6-to-v7: Upgrading v6 to v7
+- upgrade-pro-license-v6-to-v7: Upgrading a Pro license to v7
 # Installation
 - requirements: Requirements
 - install-via-plugin: Plugin Install

@@ -20,6 +20,8 @@ TypeRocket v7 Open is free to use forever. To install TypeRocket as a plugin you
 
 ## Pro Plugin Installation
 
+If you already have a Pro v6 license, [upgrade it to Sculptor in your TypeRocket account](/docs/v7/upgrade-pro-license-v6-to-v7/) before activating the license in WordPress.
+
 To install the TypeRocket Pro plugin [go to your account](/account/) and download the plugin zip file. Find the download link at the bottom of your "Purchase Receipt" page.
 
 <iframe width="560" height="315" src="https://www.youtube.com/embed/QZZkVCtUCbo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
