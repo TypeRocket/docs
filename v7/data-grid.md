@@ -212,6 +212,8 @@ Each `?` in the path walks the available Repeater row keys and allows an empty b
 
 Array-backed grids and nested Repeaters submit individual inputs. If a form's posted data is truncated, check PHP's `max_input_vars` against the total number of inputs on the form. [TypeRocket Field Types](/docs/v7/field-types/)
 
+For the same form and model save flow with ordinary fields, see [Save a grouped, nested Repeater](/docs/v7/forms/#section-example-save-a-grouped-nested-repeater).
+
 ## Import CSV into a database-backed grid
 
 Enable **Import CSV** on an ordinary Data Grid to fill its cells from a UTF-8 CSV or TSV file. Select the file, check the preview, and choose **Replace grid**. Saving the form sends the populated cells through the usual TypeRocket model save.

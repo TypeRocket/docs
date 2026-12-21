@@ -643,6 +643,8 @@ $box->setCallback(function() {
 
 ![Repeater field](https://typerocket.com/wp-content/uploads/2015/07/docs-repeater-field-typerocket.png)
 
+For a complete example of grouped, nested Repeaters, see [Save a grouped, nested Repeater](/docs/v7/forms/#section-example-save-a-grouped-nested-repeater).
+
 ### Fields
 
 There are three methods for dealing with fields. These methods are: `getFields()`, `setFields()` and `appendField()`.

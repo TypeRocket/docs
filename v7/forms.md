@@ -543,7 +543,7 @@ echo $form->textarea('About the Company');
 echo $form->close('Submit');
 ```
 
-*Note: Groups can not be nested or used in the matrix, repeater, or builder fields. Also if a field has a group set it overrides the form's group.*
+A form group applies to its fields, including a whole Repeater. The Repeater assigns groups to its child fields when rendering each row. A group set directly on a standalone field takes precedence over its form group.
 
 ### Getting the group
 
@@ -625,6 +625,102 @@ $form->super('about');
 // $new group... about.company_info
 ```
 
+
+## Example: Save a grouped, nested Repeater
+
+Add a schedule to a `conference` post type. Each day can have several sessions. The form group keeps the whole schedule under one post meta key, `conference_schedule`.
+
+### Render the fields
+
+Add this code to a plugin or theme that loads before `typerocket_loaded`. The callback adds fields to the existing WordPress post editor form.
+
+```php
+add_action('typerocket_loaded', static function () {
+    $conference = tr_post_type('Conference', 'Conferences');
+
+    tr_meta_box('Schedule')->apply($conference)->setCallback(static function () {
+        $form = tr_form()->setGroup('conference_schedule');
+
+        $sessions = $form->repeater('Sessions')->setFields([
+            $form->text('Session Title'),
+            $form->text('Speaker Email'),
+        ]);
+
+        echo $form->repeater('Days')->setFields([
+            $form->text('Day Name'),
+            $sessions,
+        ]);
+    });
+});
+```
+
+Set the group on the form before creating the fields. The Repeater adds the row keys as the editor inserts rows. A session title is submitted under a name like this:
+
+```text
+tr[conference_schedule][days][17234567890000][sessions][17234567890011][session_title]
+```
+
+TypeRocket’s request helper reads the `tr` payload. The resulting fields array for one day and one session looks like this:
+
+```php
+$fields = [
+    'conference_schedule' => [
+        'days' => [
+            17234567890000 => [
+                'day_name' => 'Monday',
+                'sessions' => [
+                    17234567890011 => [
+                        'session_title' => 'Opening Session',
+                        'speaker_email' => 'speaker@example.com',
+                    ],
+                ],
+            ],
+        ],
+    ],
+];
+```
+
+### Validate the submitted rows
+
+Add this filter in the same plugin or theme. It runs during the normal TypeRocket model save, before the model writes the schedule.
+
+```php
+add_filter('typerocket_model_provision_fields', static function (array $fields, $model): array {
+    if (!$model instanceof \TypeRocket\Models\WPPost
+        || $model->getPostType() !== 'conference'
+        || !isset($fields['conference_schedule'])) {
+        return $fields;
+    }
+
+    $validator = tr_validator([
+        'conference_schedule.days.?.day_name' => 'required:strong',
+        'conference_schedule.days.?.sessions.?.session_title' => 'required:strong',
+        'conference_schedule.days.?.sessions.?.speaker_email' => '?email',
+    ], $fields)->validate(true);
+
+    if ($validator->failed()) {
+        throw new \TypeRocket\Exceptions\ModelException(
+            'Give each day and session a title, and check any speaker email addresses.'
+        );
+    }
+
+    return $fields;
+}, 10, 2);
+```
+
+The `?` in a field path walks the Repeater’s generated row keys and allows an empty Repeater. A day that has sessions requires a title for each session. The leading `?` in the rule `?email` allows a blank or missing email while still checking an email when provided. See [Validate Grouped Fields](/docs/v7/validator/#section-validate-grouped-fields) and the [model fields filter reference](/docs/v7/wordpress-hooks/#section-filters-typerocketmodelprovisionfields).
+
+### Save and reload
+
+In the editor, add a day and a session, then save the conference. If validation succeeds, TypeRocket saves the `conference_schedule` array as one post meta value. If validation fails, the already saved schedule stays in place.
+
+Reopen the editor to see the saved day and session. `tr_form()` binds to the current post, and the same Repeater definitions use the saved row keys to repopulate their fields. To read the days from a conference template, use the dot path below. The helper resolves the current post automatically.
+
+```php
+$days = tr_post_field('conference_schedule.days') ?: [];
+```
+
+To verify the flow, add a session with a blank title and save again. The schedule update fails validation. Give the session a title and save, then reload the editor to confirm it appears. You can leave the email blank or save a day with no sessions.
 
 ## Text Content
 

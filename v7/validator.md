@@ -367,6 +367,8 @@ $rules = [
 $validator = tr_validator($rules, $fields)->validate(true);
 ```
 
+See [Save a grouped, nested Repeater](/docs/v7/forms/#section-example-save-a-grouped-nested-repeater) for the submitted field paths, validation rules, and model save flow together.
+
 ## Custom Validation Rules
 
 You will need to extend the `\TypeRocket\Utility\Validators\ValidatorRule` class to create custom rules. You can make a custom validation rule using the Galaxy CLI using the command `php galaxy make:rule <key> <class>`. For example, you might make a variation of the email validation rule with `php galaxy make:rule domain_email DomainEmailValidator`:
