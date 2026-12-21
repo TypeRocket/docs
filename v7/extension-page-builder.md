@@ -108,6 +108,26 @@ class ContentComponent extends Component
 
 To make the builder admin slide resemble the look of the component you, a thumbnail has been added at `wordpress/assets/components/content.png`. Thumbnails can be anything you like. In many cases, a screenshot of the design it implements is an easy way to go.
 
+### Calls to action
+
+For a hero with up to two buttons, place a Buttons Repeater in the Calls to Action tab. Both buttons use the same fields, and editors can add, remove, or reorder them. Build the fields from the component's own form so each section stores its own button list.
+
+```php
+$form = $this->form();
+$tabs = tr_tabs();
+
+$tabs->tab('Calls to Action', 'admin-links', [
+    $form->repeater('Buttons')->setTitle('Button')->setLimit(2)->setFields([
+        $form->text('Label'),
+        $form->text('URL'),
+    ]),
+]);
+
+$tabs->render();
+```
+
+In the view, `$data['buttons']` contains the rows in their saved order. Skip rows with a missing label or unusable URL. The first complete button can render as primary and the second as secondary, so moving a row also changes its emphasis. If a button's style needs to stay attached when it moves, add a style field to the row. `setLimit(2)` limits the editor. Validate the submitted count on the server if the limit is a save requirement. [Repeaters](/docs/v7/field-types/#section-repeaters)
+
 ## Creating Components
 
 You can use the Galaxy CLI command `make:component`  to create your component files quickly.

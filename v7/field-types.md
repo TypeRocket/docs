@@ -618,7 +618,13 @@ See [Data Grid](/docs/v7/data-grid/) for typed columns, read-only headers, CSV i
 
 ## Repeaters
 
-The repeater field lets you create groups of repeating fields.
+Use a Repeater when each item needs the same fields and the editor should be able to add, remove, or reorder the items. Even a group with one or two optional entries can use a Repeater.
+
+- A hero button has a label and destination. Two buttons can use the same fields in a Repeater limited to two rows. [Page Builder calls to action](/docs/v7/extension-page-builder/#section-content-component-example-calls-to-action)
+- A social link has a network and destination. Use one row per link so editors can change their order.
+- A speaker has a name, photo, and slides link. Keep those values together in one row.
+
+Use a single field for a single value, such as a section anchor or a page title.
 
 For example, what if you're building an event listing site and need to list speakers for each event. A repeater field would be perfect for listing the speakers in an event post type since every speaker's information will be different even if they speak at multiple events.
 

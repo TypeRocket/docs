@@ -206,6 +206,14 @@ $pub->setMainForm(function() {
 
 ![Taxonomy Custom Fields](https://typerocket.com/wp-content/uploads/2016/09/typerocket-taxonomy-fields.png)
 
+### Grouped fields and save order
+
+If a publisher has both a contact name and email, call `setGroup('publisher_contact')` on the form before creating the fields. TypeRocket stores the group under the `publisher_contact` term meta key. For an optional email, use the `?email` rule on `publisher_contact.email` when validating the submitted fields. [Grouped validation](/docs/v7/validator/#section-validate-grouped-fields)
+
+On the built-in WordPress term screens, WordPress writes the term first. TypeRocket receives the term ID through `create_term` or `edit_term` and then saves the custom fields through the term controller. A controller can reject invalid metadata after WordPress has already created the term or changed its name, slug, or description. [Term controllers](/docs/v7/controllers/#section-term-controller) · [WordPress create hook](https://developer.wordpress.org/reference/hooks/create_term/) · [WordPress edit hook](https://developer.wordpress.org/reference/hooks/edit_term/)
+
+If invalid fields should stop the entire save, validate before the WordPress write as well. On add, a scoped `pre_insert_term` filter can return a `WP_Error` to the AJAX form. On edit, check the `editedtag` submission before WordPress calls `wp_update_term()`, for example on `load-edit-tags.php`. Scope both checks to the taxonomy and verify the form nonce and user capability. Test the add and edit forms separately. [WordPress pre-insert filter](https://developer.wordpress.org/reference/hooks/pre_insert_term/)
+
 ## Custom Labels
 
 To customize taxonomy labels you can use the shortcut setting `labeled`. This setting makes setting labels for translation easier for plugins to detect and for you to set.

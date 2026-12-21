@@ -10,7 +10,7 @@ Description: Add your own custom resources and database tables to build advanced
 
 ! **Note**: All your custom resources need to have unique names and cannot share a name with a post type or taxonomy. If you break this rule, you might encounter issues.
 
-Custom resources are the way you access and manage custom database tables.
+Custom resources give records in your own database tables an admin workflow. A TypeRocket Core model can work with a custom table. This walkthrough uses Pro’s table UI for the searchable admin list.
 
 ![typerocket-resource-finished](https://typerocket.com/wp-content/uploads/2020/02/custom-resources-loop.gif)
 
@@ -22,7 +22,9 @@ Now, in your main business logic add the following code:
 $parent_page = tr_resource_pages('Test')->setIcon('line-chart');
 ```
 
-If you like, you can use [TypeRocket migrations](/docs/v7/migrations) to manage your custom tables.
+`tr_resource_pages()` registers index, add, edit, show, and delete pages. If your workflow only needs to list, add, and edit records, register those pages individually with `tr_page()` and add the actions you need. Check permissions in the controller as well as when registering the menu. [Admin pages](/docs/v7/admin-pages/)
+
+Use a TypeRocket migration to manage the custom table schema. [Migrations](/docs/v7/migrations/)
 
 ```
 php galaxy make:migration add_tests_table
@@ -57,7 +59,13 @@ This will create the model and controller needed to manage your custom resources
 
 ## Admin Views
 
-In the `resources` folder, create a new folder named `pages` to house the admin views. Next, create a folder in `resources/pages` named `tests`. Finally, create four files: `index.php`, `show.php`, `edit.php` and `add.php`.
+Create `resources/views/tests/` in the default Composer starter. If your application sets `paths.views` to another directory, create `tests/` there. `tr_view()` resolves names relative to that directory. [Views](/docs/v7/views/)
+
+- `tests.index` loads `resources/views/tests/index.php` for the record list.
+- `tests.form` loads `resources/views/tests/form.php` for both the add and edit actions. The add form submits `POST` to `create()`, and the edit form uses a `PUT` method override to reach `update()`.
+- `tests.show` loads `resources/views/tests/show.php` for the record detail.
+
+If you add the optional delete confirmation screen, place `delete.php` in the same directory.
 
 ## Index
 

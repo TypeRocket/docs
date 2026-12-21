@@ -8,6 +8,8 @@
 - install-via-composer: Composer Install
 - configuration: Configuration
 - updating: Updating
+# AI Agents
+- ai-agents: AI Agents
 # Post Types
 - post-types: Post Type Registration
 - post-types-making: Post Type: Making
