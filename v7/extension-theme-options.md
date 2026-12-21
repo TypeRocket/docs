@@ -17,6 +17,8 @@ You can use any of the fields that come with the [forms api](/docs/v7/forms/).
 
 ## Going custom
 
+See [Theme Options hooks](/docs/v7/professional-hooks/#section-theme-options) for the option key, controller, and view callbacks.
+
 Out of the box, the theme options plugin comes with its own view file under `app/resources/pages/extensions/theme-options.php`. You will need to tell the extensions you want to use another file.
 
 1. Duplicate the `theme-options.php` file.

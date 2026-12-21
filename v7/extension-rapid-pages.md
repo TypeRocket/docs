@@ -22,6 +22,8 @@ To unpublish Rapid Pages use the command:
 php galaxy extension:publish typerocket/professional rapid-pages --mode=unpublish
 ```
 
+See [Rapid Pages hooks](/docs/v7/professional-hooks/#section-rapid-pages) for cache exclusions, HTML filtering, and cache events.
+
 ## Nginx Configuration
 
 Once you have enabled the `TypeRocket\Pro\Extension\RapidPages` you can also configure your web server to the cached files for even faster performance. With Nginx, you can use the `map` directive with custom variables to show the cache with `try_files` to guest users only.   

@@ -74,7 +74,7 @@ class NodeController extends Controller
 
 ## SEO Hooks
 
-The SEO extension comes with several hooks.
+See [Pro SEO hooks](/docs/v7/professional-hooks/#section-seo) for their timing, arguments, and filter return values.
 
 1. Action - `typerocket_seo_head` - Used to output custom HTML meta tags.
 2. Filter - `typerocket_seo_meta` - Used to filter the meta data used for meta tags.

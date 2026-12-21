@@ -43,6 +43,8 @@ add_filter('typerocket_mailer_service_driver', function($driver) {
 
 ! **Note**: The `api_key` can be either your main API private key or a domain specific API key.
 
+See [Pro Mailgun hooks](/docs/v7/professional-hooks/#section-mailgun) to filter driver options, API fields, and attachments.
+
 ### Mailgun UI
 
 As an example, you might want to make a user interface for your Mailgun driver config.

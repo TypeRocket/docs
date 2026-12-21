@@ -16,6 +16,8 @@ The `TypeRocket\Pro\Extensions\DevTools` extension adds an admin page to WordPre
 5. List of roles registered to WordPress.
 6. Capabilities applied to WordPress roles.
 
+See [Dev Tools hooks](/docs/v7/professional-hooks/#section-editor-and-dev-tools) to add migration directories or toolbar markup.
+
 ## Toolbar
 
 The `DevTools` extension also adds a toolbar to the bottom of every page if `WP_DEBUG` is set to `true`.

@@ -26,6 +26,8 @@ add_filter('typerocket_ext_builder_post_types', function($post_types) {
 );
 ```
 
+Page Builder Plus also uses this filter when restoring revisions. See [Page Builder Plus hooks](/docs/v7/professional-hooks/#section-page-builder-plus) for the model classes passed in that context.
+
 ## Basic Usage
 
 For the most basic setup, duplicate your theme's current `page.php` template and rename it to `standard.php`. Now, in the `page.php` template file, use the page builder.

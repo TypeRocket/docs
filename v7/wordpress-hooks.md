@@ -9,7 +9,7 @@ Register TypeRocket hooks with WordPress’s `add_action()` or `add_filter()` fr
 
 The arguments below are listed in the order WordPress passes them. The fourth argument to `add_action()` and `add_filter()` is the number your callback accepts. Use it when your callback needs more than the first argument.
 
-For app setup, start with [`typerocket_loaded`](#section-actions-typerocketloaded). For changes to values before a model write, use [`typerocket_model_provision_fields`](#section-filters-typerocketmodelprovisionfields). The [JavaScript Hooks](/docs/v7/javascript-hooks/) page covers browser callbacks.
+For app setup, start with [`typerocket_loaded`](#section-actions-typerocketloaded). For changes to values before a model write, use [`typerocket_model_provision_fields`](#section-filters-typerocketmodelprovisionfields). See [Pro Hooks](/docs/v7/professional-hooks/) for Professional extensions and [JavaScript Hooks](/docs/v7/javascript-hooks/) for browser callbacks.
 
 ## Actions
 

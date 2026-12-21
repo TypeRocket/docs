@@ -80,6 +80,7 @@
 - plugins-making: WordPress Plugins
 # Hooks
 - wordpress-hooks: WP Hooks
+- professional-hooks: Pro Hooks
 - javascript-hooks: JS Hooks
 # Extensions
 - custom-composer-packages: Custom Extensions

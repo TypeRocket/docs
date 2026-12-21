@@ -26,6 +26,8 @@ And you're almost done installing.
 
 The above steps implements the required `Page` model trait and runs the needed migrations so your admin is exposed to the additional functionalities and blocks.
 
+See [Page Builder Plus hooks](/docs/v7/professional-hooks/#section-page-builder-plus) to customize Blocks and Builder Revisions.
+
 ### Block Component
 
 The Page Builder Plus package comes with an additional builder Block component. Modify your component's config file and add the following to the list of components `'block' => TypeRocket\Pro\Extensions\PageBuilderPlus\Components\Block::class`. Next, add the `block` option to the builder component settings list just below the registry.

@@ -44,6 +44,8 @@ You can log to a custom stack as well.
 \TypeRocket\Pro\Utility\Log::stack(['file', 'mail'], 'emergency', 'My log');
 ```
 
+See [Pro logging hooks](/docs/v7/professional-hooks/#section-logging) to choose a log file per message or modify CLI output.
+
 ## File Logger
 
 You can customize the location the file logger saves log files by defining the `wp-config.php` constant `TYPEROCKET_LOG_FILE_FOLDER`. Or, you can define the `typerocket_log_file` filter hook; but keep in mind your hook must be added before `\TypeRocket\Pro\Utility\Log` is called:

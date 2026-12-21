@@ -9,6 +9,9 @@ Description: Tables a used for displaying data from models.
 
 UI tables are used to list the records of a Model. Tables can be added to admin pages or anywhere else. When a table is created within the context of a resource admin view all the required settings are detected and injected for you. The only thing you need to do is specify what fields you want the table to list.
 
+
+See [Pro table hooks](/docs/v7/professional-hooks/#section-admin-tables) to configure a table’s model query, search form, and row actions.
+
 ## Making a Table
 
 If you are on the index page for a resource, the limit and model will be automatically bound for you.
