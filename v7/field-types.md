@@ -1,11 +1,11 @@
 Title: Field Types
-Description: TypeRocket has 27+ field types to work with. From repeaters to galleries.
+Description: Compare TypeRocket Core and Pro field types, their form methods, and the values they submit.
 
 ---
 
 ## About Field Types
 
-There are 29+ different `Fields` that the `Form` object can create. Each field takes four arguments:
+Field methods on the form accept these four arguments:
 
 1. **Name** - `string` (required) - This will be the name of the field.
 2. **Attributes** - `array` - This will be the HTML attributes applied to the field.
@@ -14,7 +14,46 @@ There are 29+ different `Fields` that the `Form` object can create. Each field t
 
 ## Field Types
 
-Assuming `Form` is set to a variable called `$form`, here is how to use the fields.
+Core fields are available in Open and Pro installs. Pro fields use the `TypeRocket\Pro\Elements\Traits\AdvancedFields` trait, which the Pro plugin includes in its form class. Add the trait to your application’s form class if you install Pro with Composer or supply your own form override. See [Pro Upgrade Overrides](/docs/v7/install-via-plugin/#section-create-override-folders-pro-upgrade-overrides).
+
+The catalog describes each field’s value and setup. The model or save handler determines where the value is stored and can validate or cast it before saving. The examples below use `$form = tr_form()`.
+
+### Core fields
+
+- [`text()`](#section-text) — Single-line text.
+- [`input()`, `number()`, `time()`](#section-input) — An HTML input value. The number and time helpers set the input type.
+- [`password()`](#section-password) — Text entered in a masked input.
+- [`hidden()`](#section-hidden) — A value included with the form submission without a visible control.
+- [`submit()`](#section-submit) — A button that submits the form.
+- [`textarea()`](#section-textarea) — Multiline text.
+- [`radio()`](#section-radio) — One selected option value.
+- [`checkbox()`](#section-checkbox) — A single on/off value.
+- [`toggle()`](#section-toggle) — A single on/off value rendered as a switch.
+- [`select()`](#section-select) — One option value or a list of values in multiple mode.
+- [`wpEditor()`](#section-wordpress-editor) — Rich text from the WordPress editor.
+- [`color()`](#section-color) — A color value.
+- [`date()`](#section-date) — A date string in the configured format.
+- [`image()`](#section-image) — One WordPress image attachment ID.
+- [`file()`](#section-file) — One WordPress attachment ID.
+- [`fileUpload()`](#section-file-upload) — A file upload. Provide a save handler to process the file.
+- [`items()`](#section-items) — A list of simple input values.
+- [`search()`](#section-search-relationship-field) — A record ID or selection value, or a list in multiple mode. Configure the source to search.
+- [`dataGrid()`](#section-data-grid) — A grid array by default. Private CSV storage keeps cells in a file and saves a reference with the record.
+- [`repeater()`](#section-repeaters) — A collection of repeated groups. Configure the fields in each group.
+- [`matrix()`, `builder()`](#section-matrix-and-builder) — A collection of component data. Register the components the editor can add.
+
+### Pro fields
+
+- [`textexpand()`](#section-text-expand) — Text in an input that expands to fit its content.
+- [`editor()`](#section-editor) — Rich text from Redactor. Configure the editor in `config/editor.php`.
+- [`checkboxes()`](#section-checkboxes) — An array of on/off values keyed by option.
+- [`swatches()`](#section-swatches) — One swatch key.
+- [`range()`](#section-range) — One numeric slider value.
+- [`background()`](#section-background) — An attachment ID and focal-point coordinates.
+- [`gallery()`](#section-gallery) — A list of image attachment IDs.
+- [`url()`](#section-url) — A URL string with optional lookup of existing content.
+- [`location()`](#section-location) — Address fields and coordinates. Configure Google Maps for geocoding.
+- [`wpTimezone()`](#section-wordpress-timezone) — A WordPress timezone value.
 
 ## Text
 
@@ -38,7 +77,7 @@ Keep in mind that you can also [set attributes on an input field](https://typero
 
 ## Password
 
-The password field will never return its value.
+The password field masks text as you type and starts empty by default, even when the form is bound to a saved record.
 
 ```php
 $form->password('Your Password');
@@ -293,6 +332,14 @@ $form->date('Release Date')->setFormat('mm/dd/yy');
 
 See [full list of options on the jQuery documentation](https://api.jqueryui.com/datepicker/#utility-formatDate) page.
 
+## WordPress Timezone
+
+Use this Pro field for the same timezone choices available in WordPress settings. Call `setTimezoneSiteDefault()` to use the current site’s setting as the initial value.
+
+```php
+$form->wpTimezone('Timezone')->setTimezoneSiteDefault();
+```
+
 ## Image
 
 Images are saved by their attachment ID.
@@ -532,15 +579,15 @@ $form->url('URL');
 You can filter how the URL is returned by the field search. For example, you can make URLs return a relative path.
 
 ```php
-add_filter('typerocket_search_field_result_url', function($url, $value, $options, $error) {
-    $base = home_url();
-
-    if(\TypeRocket\Utility\Str::starts($base, $url)) {
-        return \TypeRocket\Utility\Str::replaceFirst($base, '', $url);
+add_filter('typerocket_search_field_result_url', static function ($url): ?string {
+    if (!is_string($url) || $url === '') {
+        return null;
     }
 
-    return $url;
-}, 10, 4);
+    $base = rtrim(home_url(), '/');
+
+    return str_starts_with($url, $base . '/') ? substr($url, strlen($base)) : $url;
+});
 ```
 
 ## Location - !!
@@ -650,7 +697,7 @@ $repeater->showContract();
 
 ### Tabs
 
-You can add tabs to repeaters as well using the Tabs API. 
+You can add tabs to repeaters as well using the Tabs API. The tabbed example uses the [Pro Gallery field](#section-gallery).
 
 ```php
 $form = tr_form();

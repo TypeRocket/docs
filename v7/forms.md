@@ -11,7 +11,7 @@ For example, when adding custom form fields to a post type edit page, you do not
 
 Now, to get started creating custom forms and fields with TypeRocket, you need to create a `Form` instance using `tr_form()` and connect a data resource if you want to populate the form fields with information.
 
-You can create a simple form that does not import information from a data source as follows:
+You can create a simple form that starts without data from a model. The examples below use the [Pro Editor field](/docs/v7/field-types/#section-editor).
 
 ```php
 // Bind no data to form 
@@ -61,7 +61,7 @@ tr_post_type('Book')->setTitleForm(function(){
 });
 ```
 
-As you can see,  when you are on the post edit page, you do need to use the methods `open()` or `close()`.
+On the post edit page, output the fields directly inside the form WordPress already provides.
 
 ### In summery
 
@@ -406,52 +406,20 @@ $form->toPage($resource, $action, $item_id);
 
 ## Fields
 
-A form's most powerful feature is the fields it can bind model properties too. There are a number of [built-in field types](/docs/v7/field-types/) that come out of the box and you can [create your own](/docs/v7/custom-fields/) if you like.
+Form fields bind to properties on the form’s current resource. Use the [built-in field types](/docs/v7/field-types/) or [create your own field](/docs/v7/custom-fields/).
 
 ### Built-In
 
-There are 27+ different fields that the `Form` object can create using the following methods:
+Call a field method such as `$form->text()`, `$form->editor()`, or `$form->dataGrid()` to create a field. Each method returns the field object, so you can chain settings before rendering it.
 
-1. `text()` - Text field.
-2. `input()` - Input field capable of HTML5 features.
-3. `time()` - Input field set to the type of time.
-4. `number()` - Input field set to the type of number.
-5. `background()` - Background field.
-6. `swatches()` - Swatches field.
-7. `password()` - Password field.
-8. `hidden()` - Hidden field.
-9. `submit()` - Submit button.
-10. `textarea()` - Textarea field.
-11. `editor()` - Editor field.
-12. `radio()` - Radio field.
-13. `checkbox()` - Checkbox field.
-14. `checkboxes()` - List of checkboxes.
-15. `select()` - Select field.
-16. `wpEditor()` - wpEditor field.
-17. `color()` - Color field.
-18. `date()` - Date field using jQuery UI.
-19. `image()` - Image field.
-20. `file()` - File field.
-21. `gallery()` - Gallery field.
-22. `items()` - Items field.
-23. `matrix()` - Matrix field.
-24. `repeater()` - Repeater field.
-25. `builder()` - Builder field.
-26. `search()` - Search field with multi select option.
-27. `toggle()` - Toggle field.
-28. `locaton()` - Location field with Google Maps API integration.
-28. `textexpand()` - Text field that expands as you type.
+Field methods accept these four arguments:
 
-Each field takes 4 arguments:
+1. **Name** (`string`) is the field name and is required.
+2. **Attributes** (`array`) sets HTML attributes on the field.
+3. **Settings** (`array`) configures options specific to the field type.
+4. **Label** (`bool`) controls whether the label is displayed. Pass `false` to hide it.
 
-1. **Name** - `string` (required) - The name of the field.
-2. **Attributes** - `array` - The HTML attributes applied to the field.
-3. **Settings** - `array` -Custom settings that can vary between fields.
-4. **Label** - `boolean` - This is not for the label text. Set `false` to remove the displaying of the label for the field entirely.
-
-You can read more about each field under [field types](/docs/v7/field-types/).
-
-*When you call any of the field methods from a `Form` object the corresponding `Field` object is returned (not the `Form` object).*
+The [Field Types catalog](/docs/v7/field-types/) lists the available methods and their Core or Pro requirements.
 
 ### Your Own Custom Fields
 
@@ -460,7 +428,7 @@ If you create your field class, you can use the `custom()` method to apply it to
 1. **Field** `Field` - This is any `Field` object, including custom ones that you create.
 
 ```php
-$field = new \TypeRocket\Fields\Text('Name');
+$field = new \TypeRocket\Elements\Fields\Text('Name');
 
 echo $form->custom($field);
 ```
@@ -825,23 +793,20 @@ $form = $form->clone();
 
 ## Macros
 
-If you want to extend the form and add your methods, you can use macros. To add a macro to forms, use the `setMacro()` method and the `tr_form` hook.
+Use `setMacro()` on the [`typerocket_from` action](/docs/v7/wordpress-hooks/#section-actions-typerocketfrom) to add a method to each form as it is created. Register the action before calling `tr_form()`.
 
 ```php
-add_action('typerocket_form', function($form) {
-	$form->setMacro('myFunction', function($your, $args) {
-		// do stuff...
-		
-		return $this;
-	});
+add_action('typerocket_from', function ($form) {
+    $form->setMacro('contactEmail', function ($label) {
+        return $this->input($label)->setType('email');
+    });
 });
+
+$form = tr_form();
+echo $form->contactEmail('Work Email');
 ```
 
-```php
-$form->myFunction('your', 'arg');
-```
-
-Macros do not override existing methods.
+The macro is bound to the form, so `$this` refers to that form. Existing methods take precedence over macros.
 
 ## Allow File Uploads
 
