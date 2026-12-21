@@ -142,4 +142,37 @@ If your authentication is not working:
 2. Your license might be expired.
 3. You may need to log in to your account and free a site from licenses.
 
-! **Note**: You may need to have authentication on your server.
+#### Authenticate on a deployment server
+
+Set up credentials on the machine that runs Composer. If your CI job installs dependencies and deploys the finished `vendor/` directory, configure the credentials in that job.
+
+On a server where the deployment user installs dependencies, SSH in as that user and open Composer’s global authentication file:
+
+```sh
+EDITOR=nano composer config --global --editor --auth
+```
+
+Add this entry to the existing `http-basic` object, keeping any other entries in the file. Use your licensed site’s hostname as the username and your TypeRocket Pro license key as the password.
+
+```json
+{
+    "http-basic": {
+        "satis.typerocket.com": {
+            "username": "www.example.com",
+            "password": "YOUR_TYPEROCKET_PRO_LICENSE_KEY"
+        }
+    }
+}
+```
+
+Use `composer config --global home` to see the directory Composer uses for that user’s `auth.json`. Keep credentials in private deployment configuration outside the public web directory and out of version control.
+
+For a project-specific setup, place an ignored `auth.json` beside `composer.json` when the project directory is outside the web root. With release directories, make that file available to each release before Composer runs. In CI, store the same JSON in your secrets manager and pass it to the install step as the `COMPOSER_AUTH` environment variable. A value in the website’s `.env` file reaches Composer only if your deployment process exports it to the Composer command. See [Composer’s authentication guide](https://getcomposer.org/doc/articles/authentication-for-private-packages.md).
+
+To verify the credentials, run the following from a fresh release directory with the project’s `composer.lock`, as the same user or job that runs deployments. Check that Composer downloads `typerocket/professional` successfully.
+
+```sh
+composer --no-cache install --prefer-dist --no-interaction
+```
+
+If the archive download returns `401`, check the credentials in the deployment environment, the site hostname, and the license’s activation status in your [TypeRocket account](https://typerocket.com/account/).

@@ -12,7 +12,7 @@ WordPress sends email through `wp_mail()`. To use TypeRocket's mail service, inc
 Use `mail.default` to select a driver for TypeRocket mail. The starter uses `wp`.
 
 - `wp` uses the Core `\TypeRocket\Services\WordPressMailDriver`.
-- `mailgun` requires Pro and sends through the [Mailgun driver](/docs/v7/mail-mailgun/).
+- `mailgun` requires Pro and sends through Mailgun. See the [Mailgun setup guide](/docs/v7/mail-mailgun/).
 - `log` requires Pro and writes messages to the [TypeRocket logs](/docs/v7/log/).
 
 The starter sets `mail.override_wp_mail` to `false`. Ordinary WordPress mail continues through WordPress and its mail plugins. Set it to `true` to route those calls through the configured TypeRocket driver. Existing configurations with a default driver and no override setting keep their previous behavior. See [New and Updated Config Files](/docs/v7/upgrade-guide-v6-to-v7/#section-new-and-updated-config-files) when merging the starter's mail configuration into an existing project.
@@ -133,6 +133,8 @@ If you do not want to use the default mail driver, you can specify a different o
 ```php
 $mail->driver(new TypeRocket\Pro\Utility\Mailers\MailgunMailDriver);
 ```
+
+For Mailgun credentials, sending domains, and sender settings, follow the [Mailgun setup guide](/docs/v7/mail-mailgun/).
 
 ## Send
 

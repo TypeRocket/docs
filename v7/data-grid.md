@@ -284,6 +284,60 @@ A post grid needs a record ID. The WordPress Add New editor supplies one through
 
 `storeAsCsv('price-list.csv', 5)` sets the readable filename label and retains five previous versions. Both arguments are optional. Use `0` to disable saved revisions. Each CSV has a UUID in its filename that stays the same through edits and revisions. Add `->setCsvLimits(100, 30)` to override the site's import and storage dimensions for a field. Pass `null` on either axis to use the site default for that axis.
 
+### Store a CSV on an options page
+
+Use an options context for a site-wide grid. This example adds a **Site Prices** admin page and uses TypeRocket’s options REST controller to save the grid. The page and context both use the `manage_options` capability.
+
+```php
+add_action('typerocket_loaded', static function (): void {
+    tr_data_grid_csv_context('site_prices', 'option', [
+        'fields' => ['site_price_settings'],
+    ]);
+
+    tr_page('Site Prices', 'view', 'Site Prices', ['capability' => 'manage_options'])
+        ->setView(static function (): void {
+            $form = tr_form(\TypeRocket\Models\WPOption::class, 'update')
+                ->setMethod('PUT')
+                ->useRest();
+
+            echo $form->open();
+            echo $form->dataGrid('Site Price Settings')
+                ->setColumns(['Item', ['title' => 'Price', 'type' => 'money', 'currency' => 'USD']])
+                ->storeAsCsv();
+            echo $form->close('Save Prices');
+        });
+});
+```
+
+The field name becomes `site_price_settings`. The option with that name holds the file reference, and `site_prices` identifies the shared CSV record for the current WordPress site. The same form loads the saved cells when you reopen the page.
+
+### Store a CSV on a taxonomy term
+
+Use a term context for a separate CSV per term. This example adds a price grid to the native **Edit Category** form. WordPress supplies the saved category, and the TypeRocket nonce lets its normal term save handler process the submission. See the [WordPress term edit hook](https://developer.wordpress.org/reference/hooks/taxonomy_edit_form_fields/).
+
+```php
+add_action('typerocket_loaded', static function (): void {
+    tr_data_grid_csv_context('category_prices', 'term', [
+        'taxonomy' => 'category',
+        'fields' => ['price_settings'],
+    ]);
+});
+
+add_action('category_edit_form_fields', static function (\WP_Term $term): void {
+    $model = (new \TypeRocket\Models\WPTerm('category'))->wpTerm($term, true);
+    $form = tr_form($model, 'update');
+
+    echo '<tr class="form-field"><th scope="row">Category Prices</th><td>';
+    echo \TypeRocket\Elements\BaseForm::nonceInput('hook');
+    echo $form->dataGrid('Price Settings')
+        ->setColumns(['Item', ['title' => 'Price', 'type' => 'money', 'currency' => 'USD']])
+        ->storeAsCsv();
+    echo '</td></tr>';
+});
+```
+
+Create the category first, then open its edit screen and save with **Update**. The term’s `price_settings` metadata holds the CSV reference. For another taxonomy, use its slug in the context and editor hook, and bind the form to that term’s model.
+
 ### Store a CSV for a custom table
 
 Register the model context alongside your custom resource in your plugin or theme. In the controller's edit action, bind the loaded row with `tr_form($record)`. In the update action, pass the usual validated fields, including the declared grid column, to `save()` or `update()`. The CSV context runs when TypeRocket provisions those fields. [Custom Resources](/docs/v7/custom-resources/#section-edit)
