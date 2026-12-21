@@ -1,5 +1,5 @@
 Title: AI Agents
-Description: Use TypeRocket v7 application and Pro setup skills with a coding agent on your WordPress project.
+Description: Install TypeRocket v7 skills for application development, setup, Page Builder, and forms.
 
 ---
 
@@ -11,18 +11,37 @@ The skills are for **v7 only**. They run in your coding agent's workspace, so th
 
 ## Install the skills
 
-Clone or download the [TypeRocket Agent Skills repository](https://github.com/TypeRocket/agent-skills). Copy the `skills/typerocket-v7` folder and, if you want help installing Pro, the `skills/typerocket-v7-pro-setup` folder. For a new Composer root project or local sandbox, also copy `skills/typerocket-v7-root-setup`. Keep each skill folder together with its `SKILL.md` and any references.
+Clone or download the skills repository and copy the folders you need from `skills/` into your agent’s project skills directory. Keep each folder intact, including `SKILL.md`, `references/`, and `assets/` where present. Start with `typerocket-v7` if you’re extending an existing project. [TypeRocket Agent Skills repository](https://github.com/TypeRocket/agent-skills)
 
-- **Codex** — Copy the folders into `.agents/skills/`. Invoke `$typerocket-v7` to build a feature or `$typerocket-v7-pro-setup` for Pro installation.
-- **Claude Code** — Copy the folders into `.claude/skills/`. Invoke `/typerocket-v7` to build a feature or `/typerocket-v7-pro-setup` for Pro installation.
+- **OpenAI Codex** — Copy the folders into `.agents/skills/` at the project root. Open the project and mention `$typerocket-v7` or select it from `/skills`. In the ChatGPT desktop app, use the Skills panel or `@` when the skill is available in your workspace. [OpenAI skills guide](https://learn.chatgpt.com/docs/build-skills)
+- **Claude Code** — Copy the folders into `.claude/skills/` at the project root and invoke `/typerocket-v7` or the name of the skill you want. For Claude’s web app, ZIP the individual skill folder and follow the custom skill upload instructions. [Claude Code skills](https://code.claude.com/docs/en/skills) · [Claude skill uploads](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+- **Other agents** — Add the folders through the client’s Agent Skills installer or configured skills directory. If the client reads project files directly, point it to the relevant `SKILL.md` and ask it to follow the linked references. [Agent Skills specification](https://agentskills.io/specification)
 
-Open the project in your agent and invoke the skill with your request. If you use another client that supports Agent Skills, follow its instructions for installing a project skill. [Agent Skills specification](https://agentskills.io/specification)
+For a shared project, add a note to the agent instructions with the TypeRocket version, where the application boots, and which skills to use.
 
-Use `typerocket-v7-root-setup` with your agent’s invocation prefix to create a fresh v7 starter, connect WordPress to the database, and verify the root installation. [Composer Root Install](/docs/v7/install-via-composer/#section-install-typerocket-with-composer-22-root-install)
+## Tell the agent where the code belongs
 
-On a shared project, you can also add a line to your project’s agent instructions asking it to use `typerocket-v7` for content types, fields, and save workflows.
+The active TypeRocket installation and the code you are building can live in different places. Tell the agent which one owns the feature before it starts editing.
+
+| You’re building in | Tell the agent to use |
+| --- | --- |
+| A WordPress theme | The theme’s `functions.php` or its existing bootstrap for registrations, and its own views and assets for rendering. |
+| A WordPress plugin | The plugin’s main file or bootstrap for registrations, with the plugin’s own classes, views, and migrations. |
+| A Composer root install | The application root beside `composer.json` and `galaxy`. Use the configured `app/`, `config/`, views, and routes. The web server serves `wordpress/`. |
+
+In a theme or plugin, register content and fields on `typerocket_loaded` and add routes on `typerocket_routes` when routing is enabled. Keep the site’s existing TypeRocket runtime. Use the Composer root setup skill to start a new root project. [Startup hooks](/docs/v7/wordpress-hooks/#section-actions-typerocketloaded) · [Plugin and theme routes](/docs/v7/routes/#section-routes-for-plugins-themes) · [Composer Root Install](/docs/v7/install-via-composer/#section-install-typerocket-with-composer-22-root-install)
 
 ## What to ask for
+
+| Skill | Use it to |
+| --- | --- |
+| `typerocket-v7` | Add or extend post types, fields, save workflows, routes, and jobs. |
+| `typerocket-v7-root-setup` | Create a fresh Composer root project or a local test site. |
+| `typerocket-v7-pro-setup` | Install or activate Pro from a plugin ZIP or through Composer. |
+| `typerocket-v7-page-builder` | Build or edit a Page Builder component, its fields, and its view. |
+| `typerocket-v7-builder-tiles` | Create or update a component thumbnail for the Builder picker. |
+| `typerocket-v7-admin-ui` | Organize admin fields, visual choices, and tabs inside Repeaters. |
+| `typerocket-v7-frontend-forms` | Build public forms with backend validation, spam protection, and a place for submissions to go. |
 
 Tell the agent whether it is adding something new or extending an existing WordPress screen. Include any field names or save behavior you need to preserve.
 
