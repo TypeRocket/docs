@@ -705,6 +705,8 @@ $repeater->showContract();
 
 ### Tabs
 
+Use tabs when each row contains settings editors adjust at different times. A button can open to its label and URL, with its appearance and link behavior on separate tabs. See [Tabbed buttons in a Repeater](/docs/v7/tabs/#section-tab-for-repeaters-tabbed-buttons) for the direct and fieldset layouts.
+
 You can add tabs to repeaters as well using the Tabs API. The tabbed example uses the [Pro Gallery field](#section-gallery).
 
 ```php

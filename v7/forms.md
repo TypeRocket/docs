@@ -789,6 +789,8 @@ echo $form->fieldset('Title', 'A description.', [
 ]);
 ```
 
+A fieldset can hold a tabs object inside a Repeater row. See [Put row tabs in a fieldset](/docs/v7/tabs/#section-tab-for-repeaters-put-row-tabs-in-a-fieldset).
+
 ## Use Old
 
 For a custom resource, use `useOld()` to repopulate the form with values carried by a [redirect with old fields](/docs/v7/redirects/#section-with-fields).

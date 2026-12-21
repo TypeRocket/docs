@@ -74,12 +74,63 @@ $tab->setUrl('https://example.com/wp-admin/my-url');
 
 ## Tab For Repeaters
 
+Pass the tabs object into the Repeater's `setFields()` call to give each row its own tabs. Build the fields from the same form as the Repeater. TypeRocket binds them to each row when it renders the form.
+
 ```php
+$form = tr_form();
 $tabs = tr_tabs();
-$tabs->tab('Date')->setFields($this->form->date('Date'));
-$tabs->tab('Info')->setFields($this->form->text('Info'));
-             
+$tabs->tab('Date')->setFields($form->date('Date'));
+$tabs->tab('Info')->setFields($form->text('Info'));
+
 echo $form->repeater('Example')->setFields($tabs);
+```
+
+### Tabbed buttons
+
+Tabs are useful when most edits involve a few fields and the rest are optional. For a call-to-action button, open on **Content** so the editor can enter the label and destination straight away. Put the color, size, and hover effect under **Design**. Keep options such as opening the link in a new tab under **Advanced**.
+
+```php
+$form = tr_form();
+
+$buttonTabs = tr_tabs()->layoutTop();
+
+$buttonTabs->tab('Content', 'edit', [
+    $form->text('Label'),
+    $form->text('URL'),
+]);
+
+$buttonTabs->tab('Design', 'art', [
+    $form->select('Button Color')->setOptions([
+        'Default' => 'default',
+        'Accent' => 'accent',
+    ])->setDefault('default'),
+    $form->select('Button Size')->setOptions([
+        'Regular' => 'regular',
+        'Large' => 'large',
+    ])->setDefault('regular'),
+    $form->select('Hover Effect')->setOptions([
+        'None' => 'none',
+        'Underline' => 'underline',
+    ])->setDefault('none'),
+]);
+
+$buttonTabs->tab('Advanced', 'admin-generic', [
+    $form->toggle('Open in New Tab'),
+]);
+
+echo $form->repeater('Buttons')->setTitle('Button')->setFields([$buttonTabs]);
+```
+
+`layoutTop()` gives each row a compact horizontal tab strip. A tab changes the editor layout while the label, URL, and other choices remain fields on the same saved row. Use the saved design and link options in your button view. For a [Page Builder component](/docs/v7/extension-page-builder/#section-content-component-example-calls-to-action), use `$this->form()` as the form and place the Buttons Repeater inside the component's Calls to Action tab.
+
+### Put row tabs in a fieldset
+
+Use a [fieldset](/docs/v7/forms/#section-fieldsets) when each row needs a heading and description around the tabs. Define the Repeater as follows using the same `$buttonTabs` object. Its saved field names stay the same.
+
+```php
+echo $form->repeater('Buttons')->setTitle('Button')->setFields([
+    $form->fieldset('Button settings', 'Set the link, appearance, and behavior.', $buttonTabs),
+]);
 ```
 
 ## Layout Options

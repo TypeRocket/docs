@@ -28,6 +28,10 @@ Tell the agent whether it is adding something new or extending an existing WordP
 
 > Add a TypeRocket Repeater to our existing event post type. Keep the current registration and verify that values save and reload in the editor.
 
+> Add a Buttons Repeater to my Page Builder hero. Put the label and URL in Content, color and size in Design, and the new-tab toggle in Advanced. Keep existing button data.
+
+Use the `typerocket-v7-page-builder` and `typerocket-v7-admin-ui` skills together for this kind of edit. [Tabbed buttons in a Repeater](/docs/v7/tabs/#section-tab-for-repeaters-tabbed-buttons)
+
 > Build a new Book resource with TypeRocket v7. Use a controller if we need custom validation when the editor saves the book.
 
 > Add a TypeRocket endpoint that saves an import request and queues the file processing as a job. Check that the request is authorized and that the job can complete in our environment.
