@@ -1,11 +1,11 @@
 Title: Post Types: Making
-Description: Custom icons, fields, taxonomy, meta box – in just 20 lines of code.
+Description: Build a Team post type with custom fields, a meta box, an admin column, and a taxonomy.
 
 ---
 
 ## Getting Started
 
-In this TypeRocket Pro tutorial, you will learn how to make an advanced WordPress post type, with custom fields, in under 17 lines of code. Packed into those few 17 lines, you will create:
+WordPress registration gives a Team post type its own editing screen. This tutorial uses TypeRocket to build on that screen with a photo, job title, and department. The job title also appears in the admin list so editors can see it without opening each person’s record.
 
 - A custom post type 
 - Set a custom menu icon
@@ -53,14 +53,14 @@ tr_taxonomy('Department')->apply($team);
 
 ## Adding a Post Type
 
-Adding an advanced post type is easy with TypeRocker Pro. In the `functions.php` of your active theme, add the following code.
+In the `functions.php` of your active theme, register the Person post type with Team as its plural label.
 
 ```php
 <?php // wp-content/themes/your-theme/functions.php
 tr_post_type('Person', 'Team');
 ```
 
-That is it! The `tr_post_type()` function adds the post type. No WordPress `add_action()` hooks needed.
+The `tr_post_type()` function registers the post type on the WordPress hook for you.
 
 1. The first parameter of `tr_post_type()` is the singular name of our post type.  It will be the post types name/id and labeling.
 2. The second parameter is the plural name and will be used for the base slug and labeling.

@@ -1,21 +1,21 @@
 Title: Routes
-Description: Bypass the WordPress rewrite rules and use routes.
+Description: Add application routes to WordPress and send requests to TypeRocket controllers.
 
 ---
 
 ## Getting Started
 
-The WordPress rewrite rules are mighty. You can use them to create custom endpoints and paths. TypeRocket routes do not explicitly register WordPress rewrite rules. Instead, TypeRocket routes bypass the rewrite `wp_options` cache. However, TypeRocket routes do pass through the rewrite engine. This allows you to quickly route requests to TypeRocket controllers where you can manage the business logic of your application.
+WordPress rewrite rules are useful when a URL should map to query variables and let WordPress choose a template. An alternate URL for an archive is a good example. [WordPress rewrite rules](https://developer.wordpress.org/reference/functions/add_rewrite_rule/)
 
-Because of TypeRocket's rewrite cache bypass, you do not need to flush the permalinks when you add a new route. However, TypeRocket routes do pass through the WordPress rewrite engine when a match is found.
+An application endpoint often needs to do something else. A sign-in URL may show the form on GET and process it on POST. A TypeRocket route lets you declare the path, HTTP method, and handler together, then pass any captured values to your controller.
 
-When a TypeRocket route is matched, TypeRocket dynamically generates a WordPress rewrite rule and adds it to the top of the WordPress rewrite array to ensure it will be the route used. TypeRocket routes will be favored over WordPress routes, to prevent plugins and WordPress content from breaking your custom application code.
+When a TypeRocket route matches, TypeRocket adds a rewrite rule ahead of WordPress’s cached rules for that request. WordPress still handles request parsing, and TypeRocket calls your handler through its HTTP kernel. Adding or changing a TypeRocket route takes effect without flushing permalinks.
 
-**IMPORTANT!** WordPress is super sticky about URLs with trailing slashes `/`. If your URLs have trailing slashes, and you call a route without using a trailing slash WordPress will do a 301 redirect. This can cause all kinds of bugs in your code (this issue is not TypeRocket specific or WordPress specific many systems do this). Be sure when calling a route with AJAX that you have the proper URL structures.
+Use the route’s expected trailing slash in links and AJAX calls. On GET requests, TypeRocket can redirect to the slash style set by WordPress permalinks or by the route.
 
 ## Routes File
 
-In the TypeRocket root directory, locate the `routes/public.php` file. This file is where you will add all of your custom routes. Routes are mapped from the root path of your domain and are not used for admin pages.
+Put TypeRocket HTTP routes in your application’s `routes/public.php` file. Route paths are relative to the site’s routing root. For screens that should appear in the WordPress admin menu, register an admin page. [Admin Pages](/docs/v7/admin-pages/)
 
 ## Quick Start
 
@@ -94,9 +94,9 @@ All that is left is to create the defined methods in the `MemberController` to h
 
 ## Route Types
 
-There are five route types: `get`, `post`, `put`, `delete`, `any`.
+Register a route for `get()`, `post()`, `put()`, `delete()`, `patch()`, or `options()`. Use `any()` to register all six methods.
 
-! **IMPORTANT**: All none-GET requests are passed through the [CSRF check middleware](/docs/v7/csrf/) and will result in a 403 error when the nonce check fails. You can bypass the nonce check by configuring the `App\Http\Middleware\VerifyNonce` class.
+The starter’s `http` middleware group includes [VerifyNonce](/docs/v7/csrf/). For non-GET requests it verifies the TypeRocket nonce and returns HTTP 403 if verification fails. Keep the access checks your route needs alongside nonce verification.
 
 ### Get
 
@@ -108,7 +108,7 @@ tr_route()->get()->match('my/custom/path')->do('method@Controller');
 
 ### Post
 
-The `post()` method will register a route for a POST request at a given URL path. POST requests should be used when creating a new controller.
+The `post()` method will register a route for a POST request at a given URL path. Use POST when the controller creates a resource.
 
 ```php
 tr_route()->post()->match('my/custom/path')->do('method@Controller');
@@ -116,7 +116,7 @@ tr_route()->post()->match('my/custom/path')->do('method@Controller');
 
 ### Put
 
-The `put()` method will register a route for a PUT request at a given URL path. PUT requests should be used when updating a controller.
+The `put()` method will register a route for a PUT request at a given URL path. Use PUT when the controller updates a resource.
 
 ```php
 tr_route()->put()->match('my/custom/path')->do('method@Controller');
@@ -124,7 +124,7 @@ tr_route()->put()->match('my/custom/path')->do('method@Controller');
 
 ### Delete
 
-The `delete()` method will register a route for a DELETE request at a given URL path. DELETE requests should be used when deleting a controller.
+The `delete()` method will register a route for a DELETE request at a given URL path. Use DELETE when the controller deletes a resource.
 
 ```php
 tr_route()->delete()->match('my/custom/path')->do('method@Controller');
@@ -133,13 +133,13 @@ tr_route()->delete()->match('my/custom/path')->do('method@Controller');
 
 ### Any
 
-The `any()` method will register a route for a GET, POST, PUT, and DELETE request at the same time for a given URL path.
+The `any()` method registers GET, POST, PUT, DELETE, PATCH, and OPTIONS for the same URL path.
 
 ```php
 tr_route()->any()->match('my/custom/path')->do('method@Controller');
 ```
 
-Can also be done this way,
+Chain the method calls when you want to accept a specific subset of methods.
 
 ```php
 tr_route()->post()->get()->put()->delete()->match('my/custom/path')->do('method@Controller');
@@ -276,27 +276,27 @@ tr_route()->get()->on('hi/*/my/*', function($arg, $arg2) {
 
 ## Securing Routes
 
-By default, TypeRocket opens all custom routes to the public. To disallow access to public routes, you need to add the HTTP kernel middleware `AuthRead::class` in your `App\Http\Kernel` class to the `http` group. The Kernel class is located under `app/Http/Kernel.php`.
+To require the WordPress `read` capability on every TypeRocket HTTP route, add `AuthRead` to the existing `http` group in `app/Http/Kernel.php`. Keep `VerifyNonce` and any other middleware your app already uses in the group.
 
 ```php
 // ...
 
-class Kernel extends \TypeRocket\Http\Kernel
+class Kernel extends \TypeRocket\Http\HttpKernel
 {
     protected $middleware = [
         'hooks' => [],
         'http' =>
             [
-                AuthRead::class, // added
-                VerifyNonce::class
+                \TypeRocket\Http\Middleware\AuthRead::class,
+                \App\Http\Middleware\VerifyNonce::class
             ],
-        'post' => [ CanEditPosts::class ],
+        'post' => [ \TypeRocket\Http\Middleware\CanEditPosts::class ],
         // ...
     ];
 }
 ```
 
-Once you have added the `AuthRead` access will be blocked unless a user has `read` capability.
+For a single route, attach `\TypeRocket\Http\Middleware\AuthRead::class` with `middleware()` when you register that route. Use a [policy](/docs/v7/policies/) for access checks on a specific record or action.
 
 ## Middleware
 
@@ -306,11 +306,11 @@ You can set the middleware for a route using the middleware group name. For exam
 tr_route()
     ->put()
     ->middleware('post')
-    ->match('my-api/post/([^\/]+)')
+    ->match('my-api/post/([0-9]+)', ['id'])
     ->do('update@Post');
 ```
 
-You can always create your middleware groups. Also, you can pass an array of middleware instead of the group name. You can not pass an array of groups.
+Pass a group name or a middleware class name. You can also pass an array containing group names and middleware classes. See [Register Middleware](/docs/v7/middleware/#section-register-middleware) to define a group.
 
 ## Route File Extension Spoofing
 
@@ -318,7 +318,7 @@ You may want to create a sitemap for your site where the URL path is `/seo/sitem
 
 ### Sitemap Example
 
-In your `routes.php` file:
+In your `routes/public.php` file:
 
 ```php
 tr_route()

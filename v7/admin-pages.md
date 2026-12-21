@@ -5,11 +5,11 @@ Description: Making and adding admin pages to the WordPress admin.
 
 ## Admin Pages
 
-Admin pages are located in the WordPress admin in the main sidebar navigation. Admin pages can be used for any purpose. Commonly they are for building custom functionality that requires it's own administrative section.
+Use an admin page when a feature needs its own place in the WordPress dashboard. For a single page with a render callback, WordPress’s `add_menu_page()` or `add_submenu_page()` is enough. [WordPress menu page reference](https://developer.wordpress.org/reference/functions/add_menu_page/) · [WordPress submenu reference](https://developer.wordpress.org/reference/functions/add_submenu_page/)
 
 ## Adding an Admin Page
 
-To register an "Admin Page" in WordPress, you only need one line of code.
+Use `tr_page()` when related screens share a resource, such as listing and adding seats. TypeRocket registers each page with WordPress and gives you a consistent way to link child pages and assign callbacks or controller actions.
 
 ```php
 tr_page('Api', 'view', 'APIs Page');
@@ -21,13 +21,11 @@ Or, the same using OOP.
 \TypeRocket\Register\Page::add('Api', 'view', 'APIs Page');
 ```
 
-This one line of code adds the "Admin Page" to the WordPress admin, sets all the correct labels in the navigation and applicable places, and implements the required WordPress hooks. This would typically take many lines of code.
-
 ! **Note**: By default, anyone who is logged-in with the capability `administrator` can view a page. You can change this later.
 
 ### Function Arguments
 
-The `tr_page()` function takes 4 arguments:
+The `tr_page()` function takes three required arguments and two optional arguments.
 
 1. `$resource` - A string set to the resource or section the page belongs to.
 2. `$action` - A string set to the action the page is responsible for.
@@ -144,7 +142,7 @@ If you're are using a controller for your pages you need to create a controller.
 php galaxy make:model -c base Seat
 ```
 
-! **Note**: Pages work best with controllers so reach for them.
+A callback is enough for a page that only displays content. A controller is useful when the page has separate actions for displaying a form and handling its submission.
 
 ### Map Actions
 

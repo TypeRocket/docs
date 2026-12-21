@@ -5,11 +5,9 @@ Description: Create your posts, users, comments and options resources with Forms
 
 ## Getting Started
 
-It is **IMPORTANT** to keep in mind. You are creating an HTML form when using TypeRocket to create a form. All of the basic rules of HTML `<form>` creation still apply when using TypeRocket. In many cases, you might not need TypeRocket to generate an open or close `<form></form>` tags because the page already has form tags.
+WordPress gives you an edit screen and a save flow for posts, terms, and users. When you add fields by hand, your code has to name the inputs, load their saved values, and connect the submission to the right record. TypeRocket’s form API handles the naming and binding. The same field definition can render an empty input on a new form and populate it when you edit a saved record.
 
-For example, when adding custom form fields to a post type edit page, you do not need to generate open and close tags for the form because those already exist in the document of that specific admin page.
-
-Now, to get started creating custom forms and fields with TypeRocket, you need to create a `Form` instance using `tr_form()` and connect a data resource if you want to populate the form fields with information.
+On a WordPress edit screen, render your fields inside the form the editor already provides. On a page you own, use `tr_form()` with `open()` and `close()` to render the whole HTML form. In either case, the resource you bind determines where the fields get their values.
 
 You can create a simple form that starts without data from a model. The examples below use the [Pro Editor field](/docs/v7/field-types/#section-editor).
 
@@ -35,7 +33,7 @@ echo $form->editor('Post Content');
 echo $form->close('Save'); // close </form> tag
 ```
 
-When TypeRocket generates your opening tag (you should not always echo opening and closing `<form>` tags as mentioned before), it takes care of WordPress nonce creation for you. So, the output of the above example all the HTML you need to get things working. 
+When you use `open()`, TypeRocket includes the nonce and method inputs for the request. The field names identify the values TypeRocket should read when the form is submitted.
 
 Here is an abbreviated version of what you can expect if no data was passed into the `Form` instance:
 
@@ -50,9 +48,7 @@ Here is an abbreviated version of what you can expect if no data was passed into
 
 ### Working inside existing HTML forms
 
-In the case of a custom post type, the HTML `<form>` is already created for you on the post edit page. All you want to do is add fields. You do not need to create a `<form>`; nor should you. You cannot have a `<form>` inside a `<form>`.
-
-Take a scenario where you want to add fields to a custom post type through `setTitleForm()` method. Take a look at an example form inside a custom post type, "book":
+If a Book post needs an author field, you can put it on the post edit screen so editors can save it with the rest of the post. In that context `tr_form()` can find the current post, and `setTitleForm()` gives you a place to render the field inside the existing form.
 
 ```php
 tr_post_type('Book')->setTitleForm(function(){
@@ -61,7 +57,7 @@ tr_post_type('Book')->setTitleForm(function(){
 });
 ```
 
-On the post edit page, output the fields directly inside the form WordPress already provides.
+The author field now submits with the rest of the Book post. TypeRocket can load its saved value the next time the editor opens that post.
 
 ### In summery
 
@@ -795,7 +791,7 @@ echo $form->fieldset('Title', 'A description.', [
 
 ## Use Old
 
-When using a custom resource, you can load the old data submitted if the user with [redirected with fields](https://typerocket.com/docs/v4/redirects/#section-with-fields) included.
+For a custom resource, use `useOld()` to repopulate the form with values carried by a [redirect with old fields](/docs/v7/redirects/#section-with-fields).
 
 ```php
 $form->useOld();
@@ -805,11 +801,9 @@ $form->useOld();
 
 The `useErrors()` method provides a way of enabling **inline error messages** for fields. 
 
-This setting will not (and should not) work with post types, taxonomies, and a few other WordPress specific admin pages. For example, WordPress post types do not require particular fields (as a principle), and TypeRocket, therefore, does not have field validation for post types and other places.
+When a custom form fails validation, the user should see which field needs attention and keep the values they already entered. Use `useErrors()` with a controller response or redirect that supplies field errors. Pair it with `useOld()` to show the submitted values again.
 
-If you want inline validation for WordPress post types and others, you should create your admin pages for editing them and disable the WordPress admin pages for those types of content.
-
-Field validation can be used on any page you use a controller. Often, `useErrors()` will be used in conjunction with `useOld()`.
+For fields on a native WordPress post or term screen, you can still validate on the server through TypeRocket’s save flow. See the [grouped Repeater example](/docs/v7/forms/#section-example-save-a-grouped-nested-repeater) for model validation on a post editor form.
 
 ```php
 tr_form()->useOld()->useErrors();

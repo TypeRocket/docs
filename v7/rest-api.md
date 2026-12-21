@@ -5,27 +5,37 @@ Description: The TypeRocket REST API
 
 ## TypeRocket REST API
 
-TypeRocket comes with a REST API that can be used to `create`, `update`, and `destroy` resources. You can access this API using the following URI scheme:
+If an integration already uses the WordPress REST API, register the endpoint there so it fits the client’s existing namespace and request conventions. [Adding custom WordPress REST endpoints](https://developer.wordpress.org/rest-api/extending-the-rest-api/adding-custom-endpoints/)
+
+TypeRocket’s REST API is useful when the browser is working with a resource in your TypeRocket application. For example, a book editor can use its TypeRocket form to submit an update over AJAX. The API dispatches that request to the book controller, where your application can keep its validation and save logic. TypeRocket uses this URL structure:
 
 ```
 /tr-api/rest/{resource_id}/{item_id}
 ```
 
-Also, the `Form` object has quick access to the JSON API via the `useRest()` method.
+Call `useRest()` when you want a TypeRocket form to submit to that API. The example below points a new book form at the API’s create action.
 
 ```php
 tr_form('book', 'create')->useRest();
 ```
 
-The JSON API passes through the kernel [middleware](https://typerocket.com/docs/v7/middleware/) for enhanced security. Modifications made to the Kernel will impact the REST API.
+These requests go through the same TypeRocket HTTP kernel as your application routes. Use its middleware for checks shared by a group of requests, and apply resource-specific policies in the controller. [TypeRocket REST API middleware](/docs/v7/middleware/#section-typerocket-rest-api-middleware)
 
-If you encounter issues, the REST API requires strict adherence to the controller action naming scheme: `showRest`,  `indexRest`, `create`, `update`, and `destroy`.
+The request method selects the controller action:
+
+- GET without an item ID calls `indexRest()`.
+- GET with an item ID calls `showRest()`.
+- POST calls `create()`.
+- PUT calls `update()`.
+- DELETE calls `destroy()`.
+
+The controller for the resource supplies the actions you want to expose.
 
 ## Register Resources
 
 By default, TypeRocket registers its custom post types and taxonomies and the default `post` and `page` post types to the REST API automatically. However, if you have custom post types or taxonomies registered outside of TypeRocket and you want to use the REST API, you register those resources.
 
-To register a post type need to do so using `Registry::addPostTypeResource()` or `Registry::addTaxonomyResource()`.
+Use `Registry::addPostTypeResource()` for a post type and `Registry::addTaxonomyResource()` for a taxonomy.
 
 ### Post Types
 
@@ -63,4 +73,4 @@ If you want to access your custom resource using the TypeRocket REST API registe
 
 ## Middleware
 
-The TypeRocket REST API has special rules for loading the correct middleware group. See the middleware docs.
+The kernel selects a resource-specific middleware group or a fallback based on the resource type. See [TypeRocket REST API Middleware](/docs/v7/middleware/#section-typerocket-rest-api-middleware) for the selection rules.

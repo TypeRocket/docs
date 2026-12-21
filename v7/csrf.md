@@ -5,10 +5,14 @@ Description: CSRF protection.
 
 ## Getting Started
 
-You can add CSRF protection to your site's forms by using the middleware `\App\Http\Middleware\VerifyNonce`. You will need to register the middleware to your `\App\Http\Kernel`. By default, it is applied to any request using the `http` group (controllers called by internal WordPress hooks have their own CSRF protections).
+When a signed-in user saves a form, the application needs to distinguish a submission from your site from one forged elsewhere. WordPress provides the nonce functions for doing that. If you build the form and its handler yourself, your code needs to include the nonce and verify it before applying the update. [WordPress nonces](https://developer.wordpress.org/apis/security/nonces/)
+
+TypeRocket connects those two steps for its forms and handlers. The starter registers `\App\Http\Middleware\VerifyNonce` in the kernel’s `http` group, where it checks the TypeRocket nonce on non-GET requests. When you add TypeRocket fields to a WordPress editor, the built-in WordPress hook responder verifies the TypeRocket form nonce before dispatching to the controller.
+
+Verify the user’s capabilities or model policy as well as the nonce. See [WordPress nonce security](https://developer.wordpress.org/apis/security/nonces/#nonce-security).
 
 ```php
-class Kernel extends HttpKernel
+class Kernel extends \TypeRocket\Http\HttpKernel
 {
     protected $middleware = [
         'hooks' =>
@@ -20,7 +24,7 @@ class Kernel extends HttpKernel
 }
 ```
 
-TypeRocket forms automatically come with the needed CSRF tokens needed for verification when you `echo` the `open()` method or the form itself.
+When TypeRocket builds the form, `open()` includes the nonce field the middleware expects. This keeps the markup and verification in sync.
 
 ```php
 $form = tr_form([]);
@@ -29,21 +33,26 @@ echo $form->text('Name');
 echo $form->close('Save');
 ```
 
-If you have a custom HTML for you can use the `tr_field_nonce()` function to add the CSRF token to your site.
+If you already have your own HTML form and submit it to a TypeRocket route, keep that markup and add the nonce field with `tr_field_nonce()`.
 
 ```html
-<form>
+<form method="post">
 <?php echo tr_field_nonce(); ?>
 </form>
 ```
 
 ## axios
 
-If you are using [axios](https://github.com/axios/axios) you can add a CSRF token header to all requests it sends.
+Pass the TypeRocket nonce in the header for the request to your TypeRocket route. In a PHP template, generate it with `tr_nonce()`. This example assumes you have registered `/api/contact/` on your site. See [Axios request configuration](https://axios.rest/pages/advanced/request-config).
 
 ```html
 <script>
-axios.defaults.headers.common['X-WP-NONCE'] = '<?php echo tr_nonce(); ?>';
+const endpoint = <?php echo wp_json_encode(get_site_url(null, '/api/contact/')); ?>;
+const nonce = <?php echo wp_json_encode(tr_nonce()); ?>;
+
+axios.post(endpoint, { tr: { name: 'Alex' } }, {
+    headers: { 'X-WP-NONCE': nonce },
+});
 </script>
 ```
 

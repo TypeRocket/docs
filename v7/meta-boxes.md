@@ -1,17 +1,19 @@
 Title: Meta Boxes
-Description: Making and adding meta boxes to post types,  the dashboard or comments.
+Description: Add meta boxes to post types, the dashboard, or comments.
 
 ---
 
 ## About Meta Boxes 
 
-Meta boxes are the free moving boxes you see on the dashboard or when editing a post. If you have the TypeRocket SEO plugin enabled, you will see that it creates a meta box for you to add extra information about your content.
+Meta boxes are panels you can add to WordPress screens, such as the dashboard or the post editor. A panel on a Book post can keep author details together while editors work on the rest of the post.
 
 ![Meta box](https://typerocket.com/wp-content/uploads/2015/07/docs-metabox.png)
 
 ## Adding a Meta Box
 
-To create a meta box with TypeRocket use the `tr_meta_box()` function.
+WordPress’s `add_meta_box()` and a render callback are enough for a panel that displays information. If the panel edits custom fields, you also need to load their values and handle saving them. [WordPress meta box reference](https://developer.wordpress.org/reference/functions/add_meta_box/)
+
+`tr_meta_box()` attaches the panel to a WordPress screen or a TypeRocket post type. In a post editor, use `tr_form()` inside the panel callback to load fields for the current post and save them with the regular post update. [TypeRocket forms](/docs/v7/forms/#section-getting-started-working-inside-existing-html-forms)
 
 When you create a meta box, be sure you are not using any of the names used by [post type supports](https://codex.wordpress.org/Function_Reference/post_type_supports#Parameters).
 

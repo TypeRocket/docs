@@ -5,9 +5,9 @@ Description: Requests are objects that represent the HTTP requests.
 
 ## What Is A Request?
 
-The `Request` object has several methods for working with the HTTP request.
+If a WordPress callback only needs one query parameter, reading that value directly can be enough. In a TypeRocket controller, the `Request` object is useful when the same action receives values from an HTML form or a JSON submission. The controller can ask for the same field path in either case.
 
-! **Note**: WordPress automatically adds slashes to $_POST, $_GET, and other super globals. A Request object reflects unmodified super globals.
+! **Note**: The Request object removes WordPress-added slashes when reading `$_POST` and `$_GET`. It decodes a JSON body directly.
 
 ## Make Request
 
@@ -21,15 +21,15 @@ $request = \TypeRocket\Http\Request::new();
 
 ## Get Fields
 
-When TypeRocket fields are submitted a `Request` can access them using the `getFields()` method.
+TypeRocket forms group their inputs under a prefix such as `tr`. Use `getFields()` to read those application fields separately from other submitted values, such as the nonce and method inputs. The grouped Repeater walkthrough shows how an input name becomes a field path on the server. [Grouped Repeater example](/docs/v7/forms/#section-example-save-a-grouped-nested-repeater)
 
-To get all the fields to call `getFields()` without an argument.
+Call `getFields()` without arguments to read all fields under the default `tr` form prefix.
 
 ```php
 $fields = $request->getFields();
 ```
 
-To get a specific field call `getFields()` with the name of the field as the argument.
+Pass a field name to read one value. For grouped fields, use a dot path such as `contact.email`. The second argument supplies a default for a missing field.
 
 ```php
 $field = $request->getFields('field_name');
@@ -44,10 +44,11 @@ $field = $request->fields('field_name');
 
 ## Get Form Prefix
 
-If you are using `echo $form->open()` you will be able to access the form prefix used by the form from the request.
+When a TypeRocket form sends its prefix, `getFormPrefix()` reads that value. The default is `tr`. If you configure a custom prefix for a form, pass that prefix as the third argument to `getFields()` when handling its submission.
 
 ```php
 $prefix = $request->getFormPrefix();
+$email = $request->getFields('contact.email', null, 'contact_form');
 ```
 
 ## Get Path
@@ -91,7 +92,7 @@ $request->getModifiedUri(['page' => 1]);
 Get the Host.
 
 ```php
-$host = $request->gethost();
+$host = $request->getHost();
 ```
 
 ## Get Protocol
@@ -99,12 +100,12 @@ $host = $request->gethost();
 Get the protocol.
 
 ```php
-$host = $request->getProtocol();
+$protocol = $request->getProtocol();
 ```
 
 ## Get Form Method
 
-Because forms can not submit anything other than `GET` and `POST` requests TypeRocket spoofs `DELETE` and `PUT`. To get the spoofed method use the `getFormMethod()` method.
+HTML forms submit with `GET` or `POST`. A TypeRocket form can include a hidden `_method` field to submit an update as `PUT` or a delete as `DELETE`. `getFormMethod()` returns that override when present, or the HTTP method received by the server.
 
 ```php
 $method = $request->getFormMethod();
@@ -152,13 +153,12 @@ $request->getHeader('ACCEPT');
 ## Get Accepts
 
 ```php
-$request->getAccepts();
-// Returns and array
+$acceptedTypes = $request->getAccepts();
 ```
 
 ## Accept Contains & Wants 
 
-If you need to search the content type, a request accepts in return.
+Use `acceptContains()` to check whether the request’s `Accept` header contains a media type. For plain text, pass `text/plain` explicitly.
 
 ```php
 $request->acceptContains('application/json');
@@ -169,7 +169,6 @@ Or, you can use the shorthand `wants()`. This method accepts the following optio
 - json
 - html
 - xml
-- plain
 - any
 - image
 
@@ -189,7 +188,7 @@ $single = $request->getDataGet('page');
 
 ## Get Input
 
-If you are working with a request that returns a JSON response body use the `input()` or `getInput()` method.
+Use `input()` or `getInput()` to read the incoming request body.
 
 ```php
 // returns an array of decoded JSON
@@ -204,16 +203,16 @@ If no JSON body is found the `$_POST` data will get returned instead:
 $post = $request->input();
 ```
 
-If no post data is found any `$_GET` data will be returned instead.
+For a named input, TypeRocket falls back to the matching query parameter when the body lookup returns `null`. A non-null default passed to `input()` is used by the body lookup first. Use `getDataGet()` to read all query parameters.
 
 ```php
-// Only $_GET is set
-$get = $request->input();
+$page = $request->input('page') ?? 1;
+$query = $request->getDataGet() ?? [];
 ```
 
 ## GET JSON
 
-The `getDataJson()`  works the same way as `input()` but does not look for `$_GET` data.
+Use `getDataJson()` when an action needs values from the submitted body. It reads decoded JSON or form POST data. For a URL option such as a page number or search term, use `getDataGet()` to read it from the query string.
 
 ```php
 $body = $request->getDataJson();
@@ -234,7 +233,7 @@ $single = $request->getDataCookies('my_cookie');
 
 ## Check Nonce
 
-The `checkNonce()` method is used by the `\App\Http\Middleware\VerifyNonce` middleware used by TypeRocket for all Kernel requests using the middleware class. It returns true if the check passes.
+The starter’s `\App\Http\Middleware\VerifyNonce` middleware uses `checkNonce()` for requests that require a TypeRocket nonce. The method returns `1` or `2` for a valid nonce and `false` for a failed check. Test the result as a boolean. See [CSRF](/docs/v7/csrf/) for the default middleware group and [WordPress’s nonce verification reference](https://developer.wordpress.org/apis/security/nonces/#verifying-a-nonce) for the return values.
 
 ```php
 $request->checkNonce();
@@ -242,13 +241,17 @@ $request->checkNonce();
 
 ### Axios
 
-If you are using [axios](https://github.com/axios/axios) you can set a common header for the WordPress nonce TypeRocket uses.
+Send the TypeRocket nonce in the header for your TypeRocket request. This example uses Axios to submit to a contact route registered on the same site. See [Axios request configuration](https://axios.rest/pages/advanced/request-config).
 
 ```javascript
-axios.defaults.headers.common['X-WP-NONCE'] = window.trHelpers.nonce;
+const { site_uri: siteUrl, nonce } = window.trHelpers;
+
+axios.post(`${siteUrl}/api/contact/`, { tr: { name: 'Alex' } }, {
+    headers: { 'X-WP-NONCE': nonce },
+});
 ```
 
-! **Note**: `window.trHelpers.nonce` is only available when front-end mode is enabled.
+TypeRocket supplies `window.trHelpers.nonce` on its admin screens and on public pages with [front-end mode](/docs/v7/front-end-mode/) enabled.
 
 ## Check Honeypot
 

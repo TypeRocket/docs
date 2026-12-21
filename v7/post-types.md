@@ -1,15 +1,11 @@
 Title: Post Types
-Description: The post type API lets you extends the types of content available in WordPress.
+Description: Register custom content types and configure their WordPress editing screens.
 
 ---
 
 ## About Post Types
 
-The post type API lets you extend the types of content available in WordPress.
-
-Each type of content, or “post type”, should have a single responsibility. For example, “Post” and “Page” are post types built into WordPress and have separate responsibilities. “Post” is simply responsible for blog posts and “Page” for standard web pages.
-
-“Post” is responsible for only one thing; blog posts. If you want to add a “Book”, type of content, to WordPress, you don’t want to cheat and add a category of “Books” to a blog post.  This will break single responsibility (in SOLID principles). Books are not blog posts. You want to create a post type called “Book” for your books.
+Use a post type when a kind of content has its own fields, editing workflow, or templates. WordPress uses Posts for blog entries and Pages for standard web pages. A book review can be a Post in a Books category. If each book is a catalog entry with its own author details and template, create a Book post type.
 
 ## Getting Started
 
@@ -21,19 +17,16 @@ To get started with post types using TypeRocket, read these docs.
 
 ## Adding a Post Type
 
-For terminology's sake, you “register” a “post type” when you want to add a new type of content. With TypeRocket Pro, you add post types without having to understand the inner-workings of WordPress. 
+WordPress’s `register_post_type()` is enough when you already have the labels and settings you need, such as support for a title and a featured image. [WordPress post type reference](https://developer.wordpress.org/reference/functions/register_post_type/)
 
-To register a “Book” post type in WordPress, you only need one line of code.
+TypeRocket’s `tr_post_type()` derives the labels, wires up registration, and gives you a post type object you can configure as the editing screen grows. Here is the Book registration.
 
 ```php
 tr_post_type('Book');
 ```
 
-This one line of code adds the post type to the admin, sets all the correct labels in the navigation and applicable places, and implements the required WordPress hooks. This would typically take many lines of code.
+Keep the returned object if you want to attach a taxonomy or meta box, or customize the admin list.
 
-! **Note**: you do not need to use any WordPress hook with TypeRocket here.
-
-TypeRocket takes Post Types to the next level. Let us assign the “Book” post type to a variable to see these features.
 ```php
 $book = tr_post_type('Book');
 ```

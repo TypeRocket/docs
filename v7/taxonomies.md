@@ -1,21 +1,17 @@
 Title: Taxonomies
-Description: Register and create custom taxonomies  for your custom post types.
+Description: Register taxonomies for post types and add fields to term forms.
 
 ---
 
 ## About Taxonomies
 
-WordPress taxonomies are used to create relationships between posts and custom post types. For example, "tags" are used to create a relationship between posts that share a common topic. "Categories" do the same but are hierarchical and can even share relationships within themselves.
-
-Don't let the complexities of taxonomies scare you.
+A taxonomy groups content by shared terms. WordPress tags group posts by topic, and categories can also be nested. If books need to be grouped by publisher, a Publisher taxonomy gives editors a shared set of terms to assign.
 
 ## Adding a Taxonomy
 
-! **Note**: When adding custom fields to custom taxonomies, you need to have a controller and model in place for that taxonomy. See the "Forms and Fields" section for more details.
+WordPress’s `register_taxonomy()` is enough when you need a vocabulary for one or more post types and the standard term editor. [WordPress taxonomy reference](https://developer.wordpress.org/reference/functions/register_taxonomy/)
 
-You can create a custom taxonomy with the `tr_taxonomy()` function. Using the `tr_taxonomy()` function will take care of the basic settings for you, including pluralizing labels.
-
-Take a look at creating a `Publisher` taxonomy you can use for a "books" post type. 
+`tr_taxonomy()` generates labels and handles registration. The returned object lets you attach the taxonomy to a post type with `apply()` or add fields to the WordPress term forms with `setMainForm()`. Here is how to create the Publisher taxonomy.
 
 ```php
 <?php // functions.php
@@ -23,7 +19,7 @@ Take a look at creating a `Publisher` taxonomy you can use for a "books" post ty
 tr_taxonomy('Publisher');
 ```
 
-This one line of code adds the taxonomy to the admin, sets all the correct labels in the navigation and applicable places, and implements the required WordPress hooks.
+The examples under [Apply: Post Types](#section-apply-post-types) attach Publisher to Book so editors can assign publishers while editing books.
 
 ### Custom plural form
 
@@ -185,19 +181,17 @@ $pubId = $pub->getId();
 
 ## Forms and Fields
 
-There is a single place to add custom content within the `<form>` element for each taxonomy. You can open up these sections with the method: `setMainForm()` for placement on the taxonomy creation and editing pages.
+Use `setMainForm()` to render the same fields inside the existing WordPress add and edit forms. One callback covers both screens, and TypeRocket handles loading and saving values for fields created with `tr_form()`.
 
 ### Example 1: Publisher with custom field
 
-Take a look at opening up a content section and adding a custom field. Note, when you make a custom field for taxonomy terms, you must create a model and controller for TypeRocket to save the data as expected. 
-
-You can make a controller and model quickly with the [Galaxy CLI](/docs/v7/galaxy-cli).
+This example adds a Company field to the Publisher term form. TypeRocket can save term metadata through its built-in term model and controller. If you need Publisher-specific validation or save behavior, generate a dedicated model and controller with the [Galaxy CLI](/docs/v7/galaxy-cli/).
 
 ```shell
 php galaxy make:model -c term Publisher
 ```
 
-Finally, in your code.
+Use the same field callback with either setup.
 
 ```php
 <?php
