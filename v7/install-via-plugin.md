@@ -1,11 +1,11 @@
 Title: Plugin Install
-Description: How to install TypeRocket Pro.
+Description: Install the TypeRocket v7 Open or Pro plugin ZIP.
 
 ---
 
 ## Requirements
 
-Before getting started, be sure your setup supports [the TypeRocket system and browser requirements](/docs/v7/requirements).
+Both v7 plugin ZIPs require PHP 8.4 or later and WordPress 7.2 or later. See the [full requirements](/docs/v7/requirements/) or choose a [Composer installation](/docs/v7/install-via-composer/) to manage TypeRocket as a project dependency.
 
 ! **Note**: Do not modify the TypeRocket plugin files. You would only extend TypeRocket using available hooks and `wp-config.php` constants. When the documentation tells you to edit TypeRocket files, those edits should be made to your version of those files.
 

@@ -1,12 +1,11 @@
 Title: User Profiles with Custom Fields
-Description: Add fields to user profiles with the action hook tr_user_profile.
+Description: Add fields to WordPress user profiles with the typerocket_user_fields action.
 
 ---
 
 ## Getting Started
 
-To add custom fields to a user profile in WordPress, all you need to use is the TypeRocket [action hook](http://codex.wordpress.org/Function_Reference/add_action) `tr_user_fields` and set a callback.
-Add a "Job Title" and "Photo Gallery" so users can add more information about themselves.
+Add fields to a WordPress user profile with the `typerocket_user_fields` action. The Job Title field is available in Core. This example also uses the Pro Gallery field for profile photos.
 
 ![Custom User Profile Fields](https://typerocket.com/wp-content/uploads/2014/06/Screen-Shot-2014-06-21-at-4.39.15-PM.png)
 
@@ -19,11 +18,9 @@ add_action('typerocket_user_fields', function($form) {
 });
 ```
 
-And that is it. Five lines of code, and you have custom profile fields.
-
 ## How it works
 
-The action `tr_user_fields` is a callback for both the WordPress hooks `edit_user_profile` and `show_user_profile.` This sets the form on the edit screen for other user's accounts and your own.
+TypeRocket fires `typerocket_user_fields` on your own profile and when you edit another user’s profile. The action passes the bound form and the `WP_User` being edited. Use `10, 2` as the last two arguments to `add_action()` if your callback needs the user.
 
 ## Debug mode hints
 

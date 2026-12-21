@@ -7,8 +7,8 @@ Description: Upgrade an existing TypeRocket plugin or Composer installation to v
 
 TypeRocket v7 builds on v6. Keep your application code, custom fields, database, and override folders in place. Test the upgrade against a copy of your site and back up your database and files before you upgrade production.
 
-- Move both your web server and command-line PHP to **PHP 8.4 or later**. Core supports PHP 8.5 as well.
-- If you use the **TypeRocket Pro plugin ZIP**, update to **WordPress 7.2 or later** before activating v7.
+- Move both your web server and command-line PHP to **PHP 8.4 or later**. Core’s test matrix includes PHP 8.4, 8.5, and 8.6.
+- If you use an **Open or Pro plugin ZIP**, update to **WordPress 7.2 or later** before activating v7.
 - Check your other Composer dependencies and any application subclasses listed under [Compatibility Changes](#section-compatibility-changes).
 - If your Pro license is for a release older than 6.1, check whether your account requires [intermediate license upgrades](/docs/v7/upgrade-pro-license-v6-to-v7/) before moving to Sculptor.
 
@@ -46,7 +46,7 @@ If you are testing v7 before a stable package is available, opt in for each Type
 
 ## Compatibility Changes
 
-- **PHP and WordPress**. PHP 8.4 is the new minimum. The packaged Pro plugin also enforces WordPress 7.2. Core now depends on Symfony Console 8.
+- **PHP and WordPress**. PHP 8.4 is the new minimum. Both plugin ZIPs require WordPress 7.2 or later. Core now depends on Symfony Console 8.
 - **Custom Galaxy commands**. If your subclass overrides `TypeRocket\Console\Command::configure()`, declare `protected function configure(): void`. The usual TypeRocket `config()` hook still works.
 - **Custom middleware stacks**. Overrides of `TypeRocket\Http\Stack::setMiddleware()` need to accept `?array`. The base class treats `null` as an empty stack.
 - **Custom queue classes**. Overrides of `Queue::removeJobsByStatus()` and the `removeJobs*()` helpers need to accept the optional `bool $typeRocketOnly = false` argument. Calling the methods without the new argument keeps the existing scope.

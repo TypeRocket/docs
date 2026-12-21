@@ -409,7 +409,7 @@ tr_form('\App\Models\UserJob', 1)
 
 ## Routes For Plugins & Themes
 
-If you need to set routes from within a TypeRocket plugin dynamically, you can use the `tr_routes` action hook. For example, if you wanted to have a custom plugin create a sitemap for your site.
+Register a route from a plugin or theme on the [`typerocket_routes` action](/docs/v7/wordpress-hooks/#section-actions-typerocketroutes). For example, a plugin can add a sitemap route.
 
 ```php
 add_action('typerocket_routes', function() {

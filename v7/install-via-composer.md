@@ -7,7 +7,7 @@ Description: Installing TypeRocket with Composer.
 
 Before getting started, be sure your setup supports [the TypeRocket system and browser requirements](/docs/v7/requirements).
 
-**Important**: Pro users with a Plus or Max license will have access to composer via github for the pro extension. Single site licenses do not have composer access for the pro extension.
+The Composer starter includes Core. Pro users with a Plus or Max license can add the Professional package from the private package repository. If your Pro license is for one site, use the [Pro plugin ZIP](/docs/v7/install-via-plugin/#section-pro-plugin-installation).
 
 ## Licensing & Use
 
@@ -23,12 +23,9 @@ To install TypeRocket using composer, first [download composer](https://getcompo
 
 ### 2. Installation Types
 
-There are two recommended ways to download and install TypeRocket using composer:
+Choose a **WordPress MU plugin install** to add a Composer-managed TypeRocket application to an existing WordPress site.
 
-1. WordPress MU Plugin install.
-2. Root install.
-
-For beginners, the MU install is the fittest place to start.
+Choose a **root install** for a new project. The starter sets up WordPress in its own directory and provides the application and theme files.
 
 ! **Note**: Only one installation type is required for TypeRocket to work. Either the MU plugin install or the root install. Also, you should not install TypeRocket into an existing plugin or theme.
 

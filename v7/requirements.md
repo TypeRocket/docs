@@ -1,5 +1,5 @@
 Title: Requirements 
-Description: Requirements to install TypeRocket Pro
+Description: PHP, WordPress, browser, and build requirements for TypeRocket v7.
 
 ---
 
@@ -9,8 +9,8 @@ TypeRocket has a few requirements.
 
 ### System
 
-- PHP 8.4 or later. Core is tested on PHP 8.4 and 8.5.
-- The packaged TypeRocket Pro v7 plugin requires WordPress 7.2 or later.
+- PHP 8.4 or later. Core’s test matrix includes PHP 8.4, 8.5, and 8.6.
+- The TypeRocket Open and Pro v7 plugin ZIPs require WordPress 7.2 or later.
 
 #### Other Requirements
 

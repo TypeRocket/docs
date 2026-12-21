@@ -413,7 +413,7 @@ $validator = tr_validator([
 ], $fields)->validate(true);
 ```
 
-You can add your own validation rules with the `typerocket_validator_map` filter so you can access them by key. You can also use this feature to replace an existing rule with your own.
+You can add your own validation rules with the [`typerocket_validator_map` filter](/docs/v7/wordpress-hooks/#section-filters-typerocketvalidatormap) so you can access them by key. You can also use this feature to replace an existing rule with your own.
 
 ```php
 add_filter('typerocket_validator_map', function($map) {

@@ -16,15 +16,14 @@ In your theme's `functions.php` file add the following:
 register_nav_menu('main', 'Main Menu');
 ```
 
-To start adding fields to your menu items, use the TypeRocket hook `tr_menu_fields`. This hook provides access to a preconfigured TypeRocket form object that you must use to add your custom fields.
+To add fields to menu items, use the [`typerocket_menu_fields` action](/docs/v7/wordpress-hooks/#section-actions-typerocketmenufields). It provides a TypeRocket form already bound to the menu item.
 
 Take a look at this example, where we will add a text field named `sub_label`.
  
 ```php
 // functions.php
-add_action('typerocket_menu_fields', function($form) {  
-    /** @var \TypeRocket\Elements\Form $form */  
-  echo $form->text('Sub Label');  
+add_action('typerocket_menu_fields', static function ($form) {
+    echo $form->text('Sub Label');
 });
 ```
 
