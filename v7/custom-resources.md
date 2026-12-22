@@ -57,6 +57,8 @@ php galaxy make:model -c base Test
 
 This will create the model and controller needed to manage your custom resources.
 
+To add repeatable rows to a record’s form, see [Repeater values in custom tables](/docs/v7/models/#section-cast-repeater-values-in-custom-tables).
+
 ## Admin Views
 
 Create `resources/views/tests/` in the default Composer starter. If your application sets `paths.views` to another directory, create `tests/` there. `tr_view()` resolves names relative to that directory. [Views](/docs/v7/views/)

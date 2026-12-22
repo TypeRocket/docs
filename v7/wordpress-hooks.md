@@ -11,6 +11,8 @@ The arguments below are listed in the order WordPress passes them. The fourth ar
 
 For app setup, start with [`typerocket_loaded`](#section-actions-typerocketloaded). For changes to values before a model write, use [`typerocket_model_provision_fields`](#section-filters-typerocketmodelprovisionfields). See [Pro Hooks](/docs/v7/professional-hooks/) for Professional extensions and [JavaScript Hooks](/docs/v7/javascript-hooks/) for browser callbacks.
 
+To derive a post title, content, menu order, or excerpt after WordPress saves a post, use the [post type save callbacks](/docs/v7/post-types/#section-post-type-save-callbacks). These callbacks are configured on the TypeRocket post type and run on WordPress’s `save_post` action.
+
 ## Actions
 
 ### typerocket_before_load

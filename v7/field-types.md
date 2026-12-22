@@ -649,7 +649,7 @@ $box->setCallback(function() {
 
 ![Repeater field](https://typerocket.com/wp-content/uploads/2015/07/docs-repeater-field-typerocket.png)
 
-For a complete example of grouped, nested Repeaters, see [Save a grouped, nested Repeater](/docs/v7/forms/#section-example-save-a-grouped-nested-repeater).
+For a complete example of grouped, nested Repeaters, see [Save a grouped, nested Repeater](/docs/v7/forms/#section-example-save-a-grouped-nested-repeater). If the rows belong to a record in your own database table, see [Repeater values in custom tables](/docs/v7/models/#section-cast-repeater-values-in-custom-tables).
 
 ### Fields
 

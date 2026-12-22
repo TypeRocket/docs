@@ -166,6 +166,90 @@ $book->setEditorForm(function() {
 });
 ```
 
+## Post Type Save Callbacks
+
+Use save callbacks when a TypeRocket post type needs to derive a built-in WordPress field from other data. For example, a book catalog can use one set of catalog fields to populate the post title, content, excerpt, and order. If editors already fill out those WordPress fields directly, their normal save flow is enough. If you need to transform the incoming post data before WordPress writes it, use WordPress's `wp_insert_post_data` filter. [WordPress post data filter](https://developer.wordpress.org/reference/hooks/wp_insert_post_data/)
+
+Configure the callbacks on the `PostType` object while setting up the post type, before it registers with WordPress. Each method takes one callable and returns the post type object for chaining. Calling the same method again replaces the callback for that field. These methods are available in TypeRocket Core.
+
+### When the callbacks run
+
+TypeRocket calls them on WordPress's `save_post` action at priority `11`, after the initial post write. It checks the post type and skips revisions, auto-drafts, and posts in the trash. An editor save, import, or programmatic write can run the callbacks if it fires `save_post` for a matching post. [WordPress save_post action](https://developer.wordpress.org/reference/hooks/save_post/)
+
+Each callable receives one argument, a `TypeRocket\Models\WPPost` instance or your `setModelClass()` subclass. TypeRocket binds it to the saved post and loads its metadata. Read built-in values such as `$post->post_title` and stored metadata such as `$post->meta->catalog_title`. Return the value to store for that field. To keep the submitted WordPress value when a catalog field is empty, return the value already on the model.
+
+TypeRocket sanitizes the returned values with `sanitize_post_field()` in the `db` context and writes them together directly to the posts table without firing a second `save_post` action. Keep callbacks focused on computing a value. Calling `wp_update_post()` from inside a callback can run the same action again. The direct update also leaves previously loaded post objects unchanged. Changing the title here leaves the slug chosen during the original save in place. [WordPress field sanitization](https://developer.wordpress.org/reference/functions/sanitize_post_field/)
+
+On a regular TypeRocket editor submission, the post responder runs at priority `10`, so metadata it successfully saves is available to the callbacks. Check this timing in programmatic workflows. For example, `WPPost::create()` saves TypeRocket metadata after `wp_insert_post()` returns, so the callback may run before that metadata exists. A metadata-only write does not itself dispatch `save_post`. [Post controller](/docs/v7/controllers/#section-post-controller) · [Model save hooks](/docs/v7/wordpress-hooks/#section-actions-model-create-update-and-delete-actions)
+
+### Example setup
+
+Add the following fields to the Book post type. Place the registration and the save callbacks below in your existing TypeRocket setup, such as a callback on `typerocket_loaded`. [TypeRocket startup hook](/docs/v7/wordpress-hooks/#section-actions-typerocketloaded)
+
+```php
+$book = tr_post_type('Book', 'Books');
+
+tr_meta_box('Catalog Details')->apply($book)->setCallback(static function () {
+    $form = tr_form();
+    echo $form->text('Catalog Title');
+    echo $form->textarea('Catalog Description');
+    echo $form->textarea('Catalog Summary');
+    echo $form->number('Catalog Order');
+});
+```
+
+### saveTitleAs()
+
+Return a string to save as the WordPress post title (`post_title`). This example uses the catalog title when it has a value and keeps the WordPress title otherwise.
+
+```php
+$book->saveTitleAs(static function (\TypeRocket\Models\WPPost $post): string {
+    $title = $post->meta->catalog_title ?? '';
+
+    return is_string($title) && $title !== '' ? $title : $post->post_title;
+});
+```
+
+### saveContentAs()
+
+Return a string to save as the main WordPress post content (`post_content`). This example turns the plain-text catalog description into paragraphs. When the description is empty, it keeps the content entered in the editor.
+
+```php
+$book->saveContentAs(static function (\TypeRocket\Models\WPPost $post): string {
+    $description = $post->meta->catalog_description ?? '';
+
+    return is_string($description) && $description !== ''
+        ? wpautop(esc_html($description))
+        : $post->post_content;
+});
+```
+
+### saveMenuOrderAs()
+
+Return an integer to save as the WordPress post's `menu_order`. Queries that order by `menu_order` use this value. The example accepts zero as an order and falls back to the existing value when the catalog field is empty.
+
+```php
+$book->saveMenuOrderAs(static function (\TypeRocket\Models\WPPost $post): int {
+    $order = $post->meta->catalog_order ?? '';
+
+    return is_numeric($order) ? (int) $order : (int) $post->menu_order;
+});
+```
+
+### saveExcerptAs()
+
+Return a string to save as the WordPress post excerpt (`post_excerpt`). This example uses the catalog summary as a plain-text excerpt and keeps the editor's excerpt when the summary is empty.
+
+```php
+$book->saveExcerptAs(static function (\TypeRocket\Models\WPPost $post): string {
+    $summary = $post->meta->catalog_summary ?? '';
+
+    return is_string($summary) && $summary !== ''
+        ? wp_strip_all_tags($summary, true)
+        : $post->post_excerpt;
+});
+```
+
 ## Custom Labels
 
 To customize post type labels you can use the shortcut setting `labeled`. This setting makes setting labels for translation easier for plugins to detect and for you to set.

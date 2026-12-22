@@ -242,6 +242,40 @@ class Doc extends Model
 }
 ```
 
+### Repeater values in custom tables
+
+Use a Repeater when a list belongs to one record, such as the questions and answers for a FAQ page. On a custom table, give the list a text column sized for its content. This example uses `faq_content` in the `Faq` model’s table.
+
+A Repeater submits its rows as an array. In your save handler, validate the rows and pass the array to the model as-is, for example `$faq->save(['faq_content' => $rows])`. TypeRocket serializes array values when it writes them to the custom table. If your model uses a `$fillable` list, include `faq_content`.
+
+Bind the edit form to the FAQ record and use a field name that maps to the column. The bound Repeater reads the stored value and restores the saved rows.
+
+```php
+$form = tr_form($faq);
+
+echo $form->repeater('FAQ Content')->setFields([
+    $form->text('Question'),
+    $form->textarea('Answer'),
+]);
+```
+
+If application code also reads `$faq->faq_content` directly, add a read cast to decode the serialized rows when the model loads. WordPress’s `maybe_unserialize()` works here. The `array` cast shown above also decodes serialized arrays. [WordPress maybe_unserialize() reference](https://developer.wordpress.org/reference/functions/maybe_unserialize/)
+
+```php
+use TypeRocket\Models\Model;
+
+class Faq extends Model
+{
+    protected $resource = 'faqs';
+
+    protected $cast = [
+        'faq_content' => 'maybe_unserialize',
+    ];
+}
+```
+
+With this cast, stored rows are available as an array on the model. If the record may have no rows and its column contains a blank value, check `is_array($faq->faq_content)` before iterating. If you store the Repeater inside a form group, apply the cast to the column holding the outer group.
+
 ## Format
 
 To format a model's values before it is saved, use the `$format` property. Formatting can be used to sanitize data being saved to the database.
