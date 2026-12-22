@@ -242,6 +242,14 @@ Adjust the controls on a Repeater item before TypeRocket applies the field’s v
 
 **Return** The controls array. For an existing control, keep its CSS classes and accessibility attributes when changing its options. Use the [Repeater field’s control methods](/docs/v7/field-types/#section-repeaters-controls) to control visibility for one field.
 
+### typerocket_job_postpone_delay
+
+Set how long an overlap replacement waits before it becomes eligible to run. The filter fires when a scheduled job implements `WithoutOverlapping`, another action of the same job class is running, and `willPostpone()` returns `true`.
+
+**Arguments** `$delay`, the initial delay of `0` seconds, `$job`, the job instance, and `$actionId`, the current action ID.
+
+**Return** A positive number of seconds for the replacement to wait, or `0` to use the existing schedule. [Postpone overlapping actions](/docs/v7/queues/#section-duplicate-jobs-and-overlapping-jobs-postpone-overlapping-actions)
+
 ### typerocket_search_field_result and typerocket_search_field_result_url
 
 Change the display title or URL for a Search field result after TypeRocket resolves it. The title filter also applies when TypeRocket renders a previously selected item.
