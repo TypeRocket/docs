@@ -108,10 +108,40 @@ function searchSections(slug, title, html) {
     const headings = [...html.matchAll(/<h[2-6]>\s*<a id="([^"]+)"[^>]*>.*?<\/a>(.*?)<\/h[2-6]>/gs)];
     return [ { slug, title, text: searchText(html.slice(0, headings[0]?.index ?? html.length)) },
         ...headings.map((heading, index) => ({
-            slug, title, anchor: heading[1], section: searchText(heading[2]),
+            slug, title, anchor: heading[1], section: searchText(heading[2].replace(/<span class="docs-pro-label">[^<]*<\/span>/g, '')),
             text: searchText(html.slice(heading.index + heading[0].length, headings[index + 1]?.index ?? html.length)),
         })),
     ];
+}
+
+// Common phrases that don't occur in the page title. An alias is indexed only if
+// the matching page exists in the version being built.
+const autocompleteAliases = {
+    validator: ['form validation', 'validators', 'validate input'],
+    'field-button-group': ['segmented control', 'segmented buttons'],
+    'field-icon': ['svg icon picker'],
+    'field-video': ['video picker'],
+    'extension-page-builder': ['page builder', 'layout builder'],
+    'data-grid': ['spreadsheet', 'grid field'],
+};
+
+function autocompleteIndex({ pages, groups }, entries) {
+    const aliases = new Map(groups.flatMap(group => group.links.map(link => [link.slug, link.title])));
+    const articles = Object.entries(pages).map(([slug, { title }]) => ({
+        slug,
+        title,
+        aliases: [...new Set([aliases.get(slug), ...(autocompleteAliases[slug] ?? [])].filter(value => value && value !== title))],
+        sections: [],
+    }));
+    const bySlug = new Map(articles.map(article => [article.slug, article]));
+    for (const entry of entries) {
+        if (!entry.anchor || !entry.section) continue;
+        const article = bySlug.get(entry.slug);
+        const pageLabels = [article.title, article.title.replace(/ Field$/, ''), ...article.aliases];
+        if (pageLabels.some(label => label.toLowerCase() === entry.section.toLowerCase())) continue;
+        article.sections.push([entry.anchor, entry.section]);
+    }
+    return articles;
 }
 
 const compiled = new Map();
@@ -180,6 +210,15 @@ for (const logo of ['typerocket-logo.svg', 'typerocket-logo-purple.svg']) {
 }
 for (const [version, entries] of Object.entries(search)) {
     writeFileSync(join(preview, 'search-' + version + '.json'), JSON.stringify(entries));
+    const index = { version, articles: autocompleteIndex(catalog[version], entries) };
+    const destination = join(cache, 'autocomplete-' + version + '.json');
+    const temporary = destination + '.' + randomUUID() + '.tmp';
+    try {
+        writeFileSync(temporary, JSON.stringify(index), { flag: 'wx' });
+        renameSync(temporary, destination);
+    } finally {
+        rmSync(temporary, { force: true });
+    }
 }
 writeFileSync(join(preview, 'catalog.json'), JSON.stringify(catalog));
 
