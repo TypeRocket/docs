@@ -47,6 +47,16 @@ For example, when you have other ideas altogether.
 tr_post_type('Person', 'Team');
 ``` 
 
+## Render a Post Type with a Controller
+
+For a TypeRocket Core application that owns public rendering, enable the template router service and call `enableTemplateBypassRouting()` on the post type.
+
+```php
+$book = tr_post_type('Book', 'Books')->enableTemplateBypassRouting();
+```
+
+With the default app namespace, define `BookTemplateController::single()` and, if the post type has an archive, `BookTemplateController::archive()`. Return a TypeRocket view from each action. TypeRocket can handle these requests without separate `single-book.php` and `archive-book.php` theme files. When the theme owns the template, keep the file and call the controller from it. [Route Templates](/docs/v7/route-templates/)
+
 ## Modify Post Type
 
 To modify an existing post type when using `tr_post_type` pass the post type ID/name as the only value. If editing a **built-in** post type, no hooks are required. 

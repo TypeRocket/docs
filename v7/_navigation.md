@@ -35,6 +35,7 @@
 # UI
 - tabs: Tabs
 - tables: Tables
+- media-library-focal-points: Media Library Focal Points
 - theme-templating: Theme Templates
 - front-end-mode: Front-end Mode
 - vite: Vite

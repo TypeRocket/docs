@@ -1,358 +1,314 @@
 Title: Fields
-Description: Configure any field exactly how you want it.
+Description: Create a field, follow its name through a form, and read the saved value.
 
 ---
 
 ## About Fields
 
-The `Field` class is used to create custom fields. A `Field` can be anything you want, from a field for a person's "First Name" to a matrix of information. You can decide what you want your fields to be.
+Start with one text field. Give the field a name, add a label, and check the key your save handler receives. The same steps apply to [other field types](/docs/v7/field-types/), including images, Repeaters, and Data Grids.
+
+The examples below run inside an existing form or meta box. If you need to create the surrounding form first, see [Forms](/docs/v7/forms/).
 
 ## Instancing a Field
 
-Fields are most commonly instanced or created through a `Form` object. For example, when you use the `Form` method `text()` or `image()`.
-
-```php
-// Form instance as $form
-$form = tr_form();
-
-// Text Field as $textField  
-$textField = $form->text('First Name');
-
-// Image Field as $imageField
-$imageField = $form->image('Photo');
-```
-
-You can instance fields on their own too. When you instance a `Field` on your own, you need to connect it to a `Form` by passing the `Form` object as the last argument.
+Call a field method on the form, configure the returned field object, then use `echo` to display the control.
 
 ```php
 $form = tr_form();
-$textField = new \TypeRocket\Fields\Text('First Name', $form);
-$imageField = new \TypeRocket\Fields\Image('Photo', $form);
+$field = $form->text('Display Name');
+$field->setLabel('Name');
+echo $field;
 ```
 
-When you use the `Form` object to instance a new `Field`, `$form->text()`, this connection is made for you.
+Look for **Name** above the text box. Inspect the input in your browser and look for `name="tr[display_name]"`. Changing the label leaves the submitted key `display_name` intact.
 
-*Note: You can pass the `Form` object into a `Field` during construction as any argument position you like.*
+The form supplies the model, group, and input prefix when you create the field. Configure the form before creating any fields that depend on those settings.
+
+If you need to construct a field directly, pass the form to the field constructor. The following constructor is equivalent to `$form->text('Display Name')`.
+
+```php
+$field = new \TypeRocket\Elements\Fields\Text('Display Name', $form);
+```
 
 ### Parameters
 
-Each field takes four standard arguments:
-
-1. **Name** - `string` (required) - This will be the name of the field.
-2. **Attributes** - `array` - This will be the HTML attributes applied to the field.
-3. **Settings** - `array` - This will be custom settings that can vary between fields.
-4. **Label** - `boolean` - This is not the label text. Set `false` to disable the label.
-
-Each field also accepts a `Form` object as the last parameter no matter how many other arguments here are.
+Most field methods accept four arguments. Start with the name and add the optional arguments as needed.
 
 ```php
-$attributes = [ 'class' => 'last-name-field' ];
-$settings = [ 'help' => 'Enter your first name only' ];
-$useLabel = true;
-$form = tr_form();
-
-$fieldFirst = new \TypeRocket\Fields\Text(
-    'First Name', 
-    $attributes, 
-    $settings, 
-    $useLabel,
-    $form
-);
-
-$fieldLast = new \TypeRocket\Fields\Text(
-    'Last Name', 
-    $form
+echo $form->text(
+    'Display Name',
+    ['maxlength' => 60],
+    ['help' => 'Use up to 60 characters.'],
+    true
 );
 ```
+
+| Argument | Effect |
+| --- | --- |
+| Name | `'Display Name'` supplies the initial label and the key `display_name`. |
+| Attributes | `maxlength` tells the browser how many characters to accept. |
+| Settings | `help` adds instructions below the input. |
+| Label visibility | `true` shows the label. Use `false` to hide the label or `setLabel()` to change the wording. |
+
+Two Pro fields take additional arguments after the name. [Button Group](/docs/v7/field-types/#section-button-group) requires a selection mode. [Icon](/docs/v7/field-types/#section-icon) requires a directory and accepts a public URL.
 
 ## Field Name
 
-To set the field's name after it has been instanced, use `setName()`.
+Use `getName()` to check the key TypeRocket derived from the field name. To change the key, call `setName()` before rendering. Set the visible label separately.
 
 ```php
-$field->setName( 'Last Name' );
+$field = $form->text('Display Name');
+echo $field->getName(); // display_name
+
+$field->setName('Short Name')->setLabel('Name');
+echo $field->getNameAttributeString(); // tr[short_name]
 ```
 
-To get the name use `getName()`.
-
-```php
-$name = $field->getName();
-```
-
-When setting a field's name, the label will be set to the exact text provided. However, the HTML name attribute will be converted to lowercase and all sequences of none-alphanumeric values converted to `_`. For example, `'Last Name'` becomes the HTML name attribute of `tr[last_name]`. This is also true when using field and form groups.
+When updating an existing form, keep the original key if only the wording needs to change. A renamed field reads from the new key. Existing values stay under the old key until you move the data.
 
 ## Groups
 
-*Note: Field and From groups are independent.*
-
-There are times when you want to have fields grouped together when being saved. A great case for this is when you are saving data to `wp_options` using the `OptionController`.
-
-Use `setGroup()` to group fields together. If you are using grouping with a `Form` you might want to merge the `Form` group with the `Field` group; to nest `Field `group with the `Form` group.
+Set a group on the form to save related fields under one key. Add a field group when only one field needs another level of nesting.
 
 ```php
-$formGroup = $form->getGroup();
+$form = tr_form()->setGroup('settings');
+$title = $form->text('Title');
+$image = $form->image('Image')->setGroup('header');
 
-$fieldFirst = new \TypeRocket\Fields\Text(
-    'First', 
-    $form
-);
-
-$fieldLast = new \TypeRocket\Fields\Text(
-    'Last', 
-    $form
-);
-$fieldLast->setGroup( $formGroup . '.name' );
-$fieldLast->setGroup( $formGroup . '.name' );
+echo $title;
+echo $image;
 ```
+
+Compare the two input names. The form supplies `settings` for both fields. The Image field adds `header` once.
+
+| Field | HTML name | Path after removing the form prefix |
+| --- | --- | --- |
+| Title | `tr[settings][title]` | `settings.title` |
+| Image | `tr[settings][header][image]` | `settings.header.image` |
+
+Use the path relative to the data your validator receives. If the controller already extracted `settings`, the image path starts at `header.image`.
 
 ### Getting the group
 
-You can also get the current group being used with the method `getGroup()`.
+Inspect the form and field groups separately. Use `getDots()` to see the complete path including the field name.
 
 ```php
-$group = $field->getGroup();
+echo $form->getGroup();  // settings
+echo $image->getGroup(); // header
+echo $image->getDots();  // settings.header.image
 ```
 
 ### Extending
 
-```php
-$form = tr_form();
-$form->text('First Name')->extend('my_group');
-// name will be `my_group.first_name`
-```
-
-Or, shorthand.
+Use `extend()` to create a grouped copy while keeping the original form available. Create the fields from the copy when several controls share a nested group.
 
 ```php
-$form->text('my_group.First Name');
-// name will be `my_group.first_name`
+$form = tr_form()->setGroup('settings');
+$header = $form->extend('header');
+
+echo $header->text('Title');  // settings.header.title
+echo $header->image('Image'); // settings.header.image
+echo $form->text('Title');    // settings.title
 ```
 
-Apply to all fields in the form.
-
-```php
-$form = tr_form()->setGroup('my_group');
-$form->text('First Name');
-// name will be `my_group.first_name`
-$form->text('Last Name');
-// name will be `my_group.last_name`
-$form->text('Last Name')->setGroup('calling');
-// name will be `my_group.calling.last_name`
-```
+For a single field, `$form->text('header.Title')` or `$form->text('Title')->extend('header')` gives the same path, `settings.header.title`. Keep the return value of `extend()` because the method returns a copy.
 
 ## Populate
 
-When a `Field` is connected to a `Form` the `Field` will populate with the data from the forms `Model`. You can keep a field from being populated by using the method `setPopulate()` to `false`.
+A field normally reads the current value from the form’s model. Call `setPopulate(false)` to skip the lookup for one field.
 
 ```php
-$field->setPopulate(false);
+$field = tr_form()->text('Display Name')->setPopulate(false);
+$populate = $field->getPopulate(); // false
+$value = $field->getValue();       // null
 ```
 
-You can also get the population settings.
-
-```php
-$populate = $field->getPopulate();
-```
+To skip model values for a whole form, call `$form->setPopulate(false)` before creating the fields. A field can still display a configured default.
 
 ## Built-in Fields
 
-`Models` save fields as either "meta" or "builtin". If a field's name corresponds to a Model's builtin field they will be saved to main resource table columns in the database.
-
-To help you identify what fields are builtin, debug mode adds a table icon to the field's label.
+Check where the model stores a key before choosing the field name. A built-in key maps to a column on the resource’s main table. WordPress models can also store custom keys as metadata. In debug mode, look for a table icon beside a built-in field’s label.
 
 ### Example: Posts builtin fields
 
-For example, the primary resource `table` for posts is called `wp_posts`. The builtin fields for the posts resource correspond to the `wp_posts` columns.
-
-A few of these are `post_content`, `post_title`, `post_author`, `ping_status`, `menu_order`, etc.
-
-When a field's name matches a column, it is saved to the column.
-
-Take a look at a few ways of setting a field to `post_content`.
+For a form bound to a WordPress post, use the column names `post_title` and `post_content` to edit the post title and body. Set shorter labels for the editor.
 
 ```php
-$field = new \TypeRocket\Fields\Text('Post Content', $form);
-$field->setName('Post Content');
+$form = tr_form();
+echo $form->text('post_title')->setLabel('Title');
+echo $form->textarea('post_content')->setLabel('Content');
 ```
 
-Or,
-
-```php
-$form->editor('post_content')->setLabel('Content');
-```
+Both values belong to the posts table. A separate field named `Subtitle` normally saves as post metadata under `subtitle`. Check the model’s writable fields before adding a control to an existing save flow.
 
 ## Attributes
 
-Attributes are the HTML attributes set to the `Field` when it is converted to a string. Attributes are not always compatible with a `Field`, but common fields like `\TypeRocket\Fields\Text` do.
+Pass HTML attributes in the second argument to a field method. For a text field, start with a character limit and a CSS class.
 
-There are seven methods for working with `Field` attributes.
+```php
+$field = tr_form()->text('Title', ['maxlength' => 80, 'class' => 'title']);
+```
 
-These methods are: `getAttributes()`, `setAttributes()`, `getAttribute()`, `setAttribute()`, `removeAttribute()`, `appendStringToAttribute()` and `getNameAttributeString()`.
-
-1. `getAttributes()` returns the full array of attributes.
-2. `attrReset()` takes an array of attributes and replaces the old.
-3. `attrExtend()` takes an array of attributes and merges the old.
-4. `getAttribute()` return an attribute by its key.
-5. `setAttribute()` sets an attribute by a key.
-6. `removeAttribute()` removes an attribute by its key.
-7. `attrClass()` appends a string to the class attribute.
-8. `attr()` sets and gets values. 
-9. `getNameAttributeString()` returns the value for HTML `name` attribute.
+Field types can render several controls. Check the rendered HTML to see which element receives the attributes.
 
 ### Basic attribute methods
 
-Take a look at using some of the basic methods.
+Change an attribute with `setAttribute()` and read the result with `getAttribute()`. The shorthand `attr()` accepts a key to read or a key and value to write.
 
 ```php
-$args = $field->getAttributes();
-$field->attrExtend( [ 'class' => 'names' ] );
-$classes = $field->attr( 'class' );
-$field->removeAttribute( 'class' );
-$field->attr( 'class', $classes );
+$field->setAttribute('maxlength', 60);
+$limit = $field->getAttribute('maxlength'); // 60
+$field->attr('placeholder', 'Enter a title');
+$hint = $field->attr('placeholder');
+$field->removeAttribute('placeholder');
 ```
 
-*Note: TypeRocket needs to control the ID attribute so it does not give access to the ID attribute.*
+Use `getAttributes()` to inspect all attributes. Call `attrExtend()` to merge an array of changes or `attrReset()` to replace the whole array. Let TypeRocket generate input IDs so labels stay connected when rows are duplicated.
 
 ### Appending a string to the class attribute
 
-Here we use the `attrClass()` method to extend the class attribute.
+Call `attrClass()` to add a class while preserving existing classes.
 
 ```php
-$field->attrClass('date-picker');
+$field->attrClass('widefat');
+echo $field;
 ```
+
+Inspect the text input. The class list now includes both `title` and `widefat`.
 
 ### Field name attribute
 
-When using `getNameAttributeString()` the `Field` generates a string that from the dot notation. This is most handy when building your own custom fields.
+When building a custom field, use `getNameAttributeString()` to generate the HTML name from the form prefix, group, and field name.
 
 ```php
-$field->setName('First')->setGroup('group_name');
-echo $field->getNameAttributeString();
-// outputs... tr[group_name][first]
+$field = tr_form()->setGroup('settings')->text('Title');
+echo $field->getNameAttributeString(); // tr[settings][title]
 ```
 
 ## Settings
 
-There are five methods for dealing with `Field` settings.
-
-These methods are: `getSettings()`, `setSettings()`, `getSetting()`, `setSetting()` and `removeSetting()`.
-
-1. `getSettings()` returns the full array of settings.
-2. `setSettings()` takes an array of settings.
-3. `getSetting()` return an setting by its key.
-4. `setSetting()` sets an setting by a key.
-5. `removeSetting()` removes an setting by its key.
-6. `maybeSetSetting()` set value only if index does not exist.
-
-Take a look at using all the methods.
+Settings control how TypeRocket builds a field. For example, `help` adds text below the control. You can supply the setting when you create the field or change the instructions later with `setHelp()`.
 
 ```php
-$args = $field->getSettings();
-$args = array_merge( $args, [ 'render' => 'raw' ] );
-$field->setSettings( $args );
-$render = $field->getSetting( 'render' );
-$field->removeSetting( 'render' );
-$field->setSetting( 'render', $render );
+$field = tr_form()->text('Title', [], ['help' => 'Use a short title.']);
+$field->setHelp('Use up to 60 characters.');
+echo $field->getSetting('help'); // Use up to 60 characters.
 ```
+
+| To change a setting | Method |
+| --- | --- |
+| Set one key | `setSetting($key, $value)` |
+| Supply a fallback for an empty or missing setting | `maybeSetSetting($key, $value)` |
+| Remove one key | `removeSetting($key)` |
+| Read all settings | `getSettings()` |
+| Merge several changes | `settingsExtend($settings)` |
+| Replace all settings, including the label | `setSettings($settings)` |
 
 ## Help Text
 
-The setting key `help` set to any string of text will add help text to the field with it is connected to a `Form`.
+Add `setHelp()` for instructions everyone should see. Use `setTooltip()` for an optional explanation beside the label. Both methods work on the same field.
 
 ```php
-$field->setHelp('Enter your first name');
+$form = tr_form();
+echo $form->text('Title', ['maxlength' => 60])
+    ->setHelp('Use up to 60 characters.')
+    ->setTooltip('The title also appears in search results.');
+```
+
+The character limit appears below the input. The question mark beside **Title** opens the explanation about search results. Neither message changes the submitted value.
+
+### Label tooltips
+
+Core and Pro fields have no predefined tooltips. To add a tooltip, pass plain text to `setTooltip()`. The optional second argument supplies the button’s accessible name and the hint shown on hover or keyboard focus. By default, the button name starts with “Help for” followed by the field label.
+
+```php
+echo $form->search('Destination')
+    ->setPostTypeOptions('page')
+    ->setTooltip(
+        'Search by page title. The link follows future changes to the page URL.',
+        'How page links work'
+    );
+```
+
+On WordPress 7.1 and later, focus the question mark and press Enter or Space. Press Escape to close the explanation. Each Repeater row has a separate button, including new and duplicated rows.
+
+On earlier versions of WordPress or when the field label is hidden, TypeRocket shows the explanation below the field alongside any `setHelp()` text.
+
+### Field border colors
+
+Set both custom properties on the form or a surrounding container to limit color changes to the fields inside. TypeRocket uses `--tr-border-color` (default `#ccd0d4`) for borders and the resting tooltip icon. The `--tr-input-border-color` property (default `#7e8993`) controls borders on input prefixes and suffixes, expanding text fields, and Chosen controls. WordPress supplies the default border on standard inputs.
+
+```css
+.product-settings {
+    --tr-border-color: #788694;
+    --tr-input-border-color: #5b6671;
+}
 ```
 
 ## Label
 
-You can set the label of a `Field` with `setLabel()`. By default, the `Field` name is used as the label. This method lets you set the label manually.
+Change the wording above a field with `setLabel()`. The input below still submits under `tr[display_name]`.
 
 ```php
-$field = new \TypeRocket\Fields\Text(
-    'Name', 
-    $form
-);
-
-echo $field->setLabel('First Name');
+$field = tr_form()->text('Display Name')->setLabel('Name');
+echo $field;
 ```
-
-Would output.
-
-```html
-<div class="control-section typerocket-fields-text">
-    <div class="control-label">
-        <span class="label">First Name</span>
-    <div>
-    <div class="control">
-        <input type="text" name="tr[name]" value="">
-    </div>
-</div>
-``` 
 
 ### Get the label
 
-You can also get the label with `getLabel()`.
+Read the visible wording with `getLabel()`.
 
 ```php
-$label = $field->getLabel();
+echo $field->getLabel(); // Name
 ```
 
 ### Label option
 
-You can set the label option with the method `setLabelOption()`. The label option lets the `Form` know if it should include the label or not. Setting the option to `false` will disable the label.
-
+Call `setLabelOption(false)` to hide the visible label. Give the input an accessible name, for example with `aria-label`.
 
 ```php
-$field = new \TypeRocket\Fields\Text(
-    'Name', 
-    $form
-);
-
+$field = tr_form()->text('Display Name', ['aria-label' => 'Name']);
 echo $field->setLabelOption(false);
 ```
 
-Would output.
-
-```html
-<div class="control-section typerocket-fields-text">
-    <div class="control">
-        <input type="text" name="tr[name]" value="">
-    </div>
-</div>
-``` 
-
 ### Get the label option
 
-You can also get the label option with `getLabelOption()`.
+Use `getLabelOption()` to check whether TypeRocket will render the label.
 
 ```php
-$option = $field->getLabelOption();
+$showLabel = $field->getLabelOption(); // false
 ```
 
 ## Getting the value
 
-To get the value of a `Field` use the `getValue()` method. This method requires that the field is connected to a `Form` so that it can access the form's `Model`. If populate is set to `false` on the `Field` or the `Form` no value will be returned.
+Call `getValue()` on a field connected to a model. For a post with a saved `display_name`, the following example reads the name before rendering the text box.
 
 ```php
-$value = $field->getValue();
+$field = tr_form()->text('Display Name');
+$name = $field->getValue();
+echo $field;
 ```
+
+The browser sends edits when the form is submitted. Read the submitted value in the save handler. To read the saved value later in a post template, use `tr_post_field('display_name')`.
 
 ## Required Fields
 
-It is best not to make fields required using HTML5 when a form is long or complex. In almost all cases, the backend should be used for validation.
-
-To visually mark fields as required, TypeRocket provides a `markLabelRequired()` method that will mark a field's label with an asterisk: `*`. 
+Start with a [server-side validation rule](/docs/v7/validator/) to require a value on save. Add `markLabelRequired()` to show an asterisk beside the field label. For browser validation as well, add the HTML `required` attribute.
 
 ```php
- $field->markLabelRequired();
+echo tr_form()->text('Display Name')
+    ->markLabelRequired()
+    ->setAttribute('required', 'required');
 ```
 
-To make a field required with HTML5 use the `setAttribute()` method.
+On text fields, `setRequired()` adds both the asterisk and the HTML attribute. In a long or tabbed form, check whether the browser can focus each required field when the form opens with some controls hidden.
 
 ## Set Display Capability
 
-Using the `setDisplayCapability()` method you can disable the output of a field based on the current user's [WordPress capabilities](https://wordpress.org/support/article/roles-and-capabilities/). When disabling the output of a field ensure the model saving using the submitted field accounts for instances when that field is missing.
+Pass a WordPress capability to `setDisplayCapability()` to control who sees the field.
 
 ```php
-echo $form->text("Editor's Field")->setDisplayCapability("editor");
+echo tr_form()->text('Internal Note')->setDisplayCapability('edit_others_posts');
 ```
+
+Check permissions again in the save handler. When a user cannot edit the field, leave the saved value unchanged.

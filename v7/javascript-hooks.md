@@ -1,11 +1,11 @@
 Title: JavaScript Hooks
-Description: Extend repeaters and matrix fields; or, the REST HTTP response.
+Description: Initialize custom controls in Repeaters and Matrix components and handle REST responses.
 
 ---
 
 ## Getting Started
 
-TypeRocket comes with two callbacks to help you extend the core JavaScript functionality: `TypeRocket.httpCallbacks` and `TypeRocket.repeaterCallbacks`.
+Choose `TypeRocket.repeaterCallbacks` to initialize fields in new groups. Choose `TypeRocket.httpCallbacks` to handle responses after a REST request.
 
 ## HTTP
 
@@ -19,38 +19,63 @@ TypeRocket.httpCallbacks.push(function(response) {
 
 ### Example: Replacing flash with Sweet Alert
 
-For example, you can tell the response that it shouldn't use the default flash message but use [Sweet Alert ](https://sweetalert.js.org/) instead.
+To display the response with [Sweet Alert](https://sweetalert.js.org/), load Sweet Alert first. In the callback, turn off the built-in flash message and pass the response text to `swal()`.
 
 ```javascript
 TypeRocket.httpCallbacks.push(function(response) {
     response.flash = false;
 
-    if (response.valid == true) {
-        type = 'success';
-        title = 'Success!';
-    } else {
-        type = 'error';
-        title = 'Error!'
-    }
-
+    const type = response.valid ? 'success' : 'error';
+    const title = response.valid ? 'Success!' : 'Error!';
     swal(title, response.message, type);
 });
 ```
 
-If you are using the theme options plugin, you can see the core flash message when you save your changes. 
+Save a form to test the callback. A successful save should display **Success!** with the response message.
 
 ## Repeater and Matrix
 
-The repeater callback is designed to allow you to do something when a repeater or matrix field is added. Although the callback has repeater in its name don't forget it applies to matrix fields as well. 
+Core runs `TypeRocket.repeaterCallbacks` when adding a Repeater row or an Ajax-loaded Matrix component. The same hook handles Builder groups and Pro duplicates. Each callback receives a jQuery object scoped to the new group. Built-in fields such as [Data Grid](/docs/v7/data-grid/) already use this hook.
 
-`$template` is a jQuery object of the field group being added.
+For a custom field, use one function to initialize existing controls and newly added groups. Start with a textarea and an output element in the same wrapper.
+
+```html
+<div class="counted-field">
+    <label>Description <textarea class="js-counted"></textarea></label>
+    <output></output>
+</div>
+```
+
+Load the following script after TypeRocket’s scripts. Call `initialize()` once on document ready and register the same function for future groups.
 
 ```javascript
-TypeRocket.repeaterCallbacks.push(function($template) {
-    // do something
-    $template.find('.my-field').hide();
+jQuery(function ($) {
+    const initialized = new WeakSet();
+
+    function initialize($group) {
+        $group.find('textarea.js-counted').addBack('textarea.js-counted').each(function () {
+            if (this.closest('.tr-repeater-group-template') || initialized.has(this)) {
+                return;
+            }
+            const output = this.closest('.counted-field')?.querySelector('output');
+            if (!output) return;
+
+            initialized.add(this);
+            const update = () => { output.textContent = String(this.value.length); };
+            this.addEventListener('input', update);
+            update();
+        });
+    }
+
+    TypeRocket.repeaterCallbacks.push(initialize);
+    initialize($(document));
 });
 ```
+
+- Hidden Repeater templates hold input names in `data-tr-name`. Leave those templates untouched, even inside an active parent row. TypeRocket assigns names when it creates a live row.
+- Repeater callbacks can run before insertion. Search inside the supplied group. If you need layout measurements, wait for the next animation frame and check `element.isConnected`. Matrix inserts its Ajax response before running the callbacks.
+- The `WeakSet` tracks the actual node. A second pass skips the same control, while a clone gets its own listener. A copied `data-initialized` attribute could cause a clone to skip setup.
+To check the result, type in an existing row and watch the character count change. Add a row, then duplicate a parent containing a nested row. Type different text in the original and the copy. Each counter should follow only the adjacent textarea.
 
 ## JavaScript Helpers
 

@@ -57,6 +57,8 @@ If you are testing v7 before a stable package is available, opt in for each Type
 
 The old Pro `MailDriver` and `WordPressMailDriver` names are aliases to their Core counterparts. Existing configurations using those names can continue to use them with Pro installed. Use `TypeRocket\Services\MailDriver` and `TypeRocket\Services\WordPressMailDriver` when writing a Core-only integration.
 
+Core now provides the template router and controller. The service remains opt-in. Existing Pro class names continue to work with Pro installed. To switch an existing application to Core-only routing, update the service in `config/app.php` to `TypeRocket\Services\TemplateRouter` and use `TypeRocket\Controllers\TemplateController` for template controllers. The helper names stay the same. See [Route Templates](/docs/v7/route-templates/).
+
 ## New and Updated Config Files
 
 - `config/fields.php`. Optional for existing sites. It adds Data Grid defaults for validation and CSV storage. Automatic Data Grid validation on model saves defaults to `false`, including when the file is absent. See [Data Grid](/docs/v7/data-grid/).
@@ -65,10 +67,26 @@ The old Pro `MailDriver` and `WordPressMailDriver` names are aliases to their Co
 
 The new starter sets `mail.override_wp_mail` to `false`, so WordPress and your existing mail plugins continue to handle ordinary `wp_mail()` calls. An existing config with `mail.default` and no override setting retains its prior TypeRocket interception. When merging the new file, set `override_wp_mail` explicitly if you want to preserve an existing Mailgun or custom TypeRocket driver for WordPress mail.
 
+## Adopting the v7 fields
+
+Enable new options one field at a time. Check the saved keys in an existing post and in a newly added row before rolling the change out across a site.
+
+| Field | What to check when enabling the option |
+| --- | --- |
+| [Image](/docs/v7/field-types/#section-image-light-and-dark-images) · Core | `colorModes()` keeps `logo` as the light attachment ID and adds `logo_dark`. Check for a name collision and include both keys in model write rules. A missing dark value inherits the original in the editor. An explicit `0` means cleared. |
+| [Background](/docs/v7/field-types/#section-background) · Pro | `responsive()` keeps `id`, `x`, and `y`. Read `tablet` and `mobile` when present and fall back to the original point for older content. |
+| [Color](/docs/v7/field-types/#section-color-transparency) · Core | With `allowAlpha()` your validator and storage must accept both six and eight hex digits after `#`. |
+| [Radio](/docs/v7/field-types/#section-radio-other-option) · Core | `allowOther()` can submit custom text under the same name. Update strict option lists before accepting free text. |
+| [Button Group](/docs/v7/field-types/#section-button-group) · Pro | Keep the stored option values when replacing a Radio with a single-choice group. Multiple selection submits a list or an empty string. |
+| [Repeaters](/docs/v7/field-types/#section-repeaters-row-numbers) · Core | `showRowNumbers()` changes the display only. Preserve saved row keys when modifying a nested field. |
+| [Data Grid](/docs/v7/data-grid/) · Core | Start with the array format. `setCsvImportEnabled()` fills the grid from a file and keeps the saved array format. `storeAsCsv()` requires a private storage path and context. Plan how to move existing data before switching storage. |
+
+For the complete list, see [Core and Pro field types](/docs/v7/field-types/). New controls such as [label tooltips](/docs/v7/fields/#section-help-text-label-tooltips) are opt-in.
+
 ## Verify the Upgrade
 
 - Open the WordPress admin and save an existing form. Include a nested Repeater or a custom resource if your application uses one.
 - Check that the theme and framework assets load. If you build the theme locally or in CI, run its production build.
 - Send a test email and verify delivery through the provider you expect. Run a queued job if your application uses the queue.
 
-Data Grid is available in Core. Add it to the forms that need it. A grid can save with an existing model, import a CSV into the editor, or store its values in a private CSV when you register a context. See the [Data Grid guide](/docs/v7/data-grid/).
+If you added a [Data Grid](/docs/v7/data-grid/), edit a cell and reopen the saved record. For a database-backed grid, inspect the `columns` and `rows` arrays. For private CSV storage, confirm the model saved a file reference and the editor loads the latest cells.

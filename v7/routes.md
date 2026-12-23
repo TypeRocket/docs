@@ -423,6 +423,4 @@ add_action('typerocket_routes', function() {
 
 ## Route Templates
 
-You can also use routes for your theme templates. This means you will no longer need to make WP templates. You can replace them with MVC completely.
-
-Template routes use a separate registration API. You can read about [route templates here](/docs/v7/route-templates/).
+Template routes let a controller and view render an existing WordPress request. WordPress still resolves the URL and main query. The theme can omit the specific PHP entry file for a matched route. See [Route Templates](/docs/v7/route-templates/).

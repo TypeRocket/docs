@@ -37,7 +37,7 @@ Next, flush the rewrite rules in WordPress. This is **VERY IMPORTANT**! Without 
 
 ## The Files
 
-You will need three template files when theming in our example.
+This example uses three physical theme files. With [Route Templates](/docs/v7/route-templates/) enabled, call `enableTemplateBypassRouting()` on the post type and taxonomy to route these requests directly to their template controllers.
 
 - `single-person.php` for the individual `person` members.
 - `archive-person.php` for the `person` archive page.

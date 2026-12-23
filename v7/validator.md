@@ -339,6 +339,17 @@ $validator = tr_validator($rules, tr_request()->getFields())->validate(true);
 
 Use `data_grid` to validate a submitted grid or `?data_grid` when the field may be omitted. Use `data_grid:data` if its first row is data. See [Data Grid validation](/docs/v7/data-grid/#section-validate-on-save) for normalization and optional grids inside nested Repeaters.
 
+For a [Matrix with warehouse panels](/docs/v7/data-grid/#section-data-grids-in-matrix), keep the component name in the path. Each `?` in the path matches a row key. The leading `?` in the rule permits a missing grid. A submitted grid with malformed cells still fails.
+
+```php
+$rules = [
+    'stock_settings.panels.?.warehouse.stock' => '?data_grid',
+    'stock_settings.panels.?.warehouse.batches.?.batch' => '?data_grid',
+];
+```
+
+Check `getErrorFields()` for the full failing path, including the actual panel and batch keys. Use the [normalization example](/docs/v7/data-grid/#section-validate-on-save-save-an-optional-grid-in-nested-repeaters) before saving typed cells.
+
 ## Validate Grouped Fields
 
 You can also validate deeply embedded fields. This will require the group to be present for the value to validate.

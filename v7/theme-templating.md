@@ -45,9 +45,9 @@ Using WordPress templates as controllers or routers is a little clumsy. While yo
 
 Meet [route-templates](/docs/v7/route-templates/).
 
-Route-templates let you completely replace the WordPress theme templates with Laravel style routes. If you prefer, use the more powerful [route-templates](/docs/v7/route-templates/) instead of WordPress theme templates with `tr_template_router()`.
+A template route replaces a specific theme entry file when WordPress selects a matching hierarchy candidate. Keep your theme fallback and any layouts your views use. To retain a physical entry file, call `tr_template_router()` from that file.
 
-For example, delete your `single-post.php` template file and register a route-template for it in your `routes/public.php` file instead (be sure you have the `\TypeRocket\Pro\Services\TemplateRouter` service enabled in your `app.services` config).
+For example, delete your `single-post.php` template file and register a route-template for it in your `routes/public.php` file instead (be sure you have the `\TypeRocket\Services\TemplateRouter` service enabled in your `app.services` config).
 
 ```php
 <?php
@@ -75,7 +75,7 @@ This command will create the following controller for us.
 <?php  
 namespace App\Controllers;  
   
-use \TypeRocket\Pro\Controllers\TemplateController;  
+use \TypeRocket\Controllers\TemplateController;
   
 class BlogController extends TemplateController  
 {  
@@ -104,7 +104,7 @@ Now, let's update the `single-post.php` template. Using the TypeRocket shorthand
 tr_template_router('single@Blog');
 ```
 
-Or, instead of using WordPress templates you can do this with a [route-template](/docs/v7/route-templates/) in your `routes/public.php` file (be sure you have the `\TypeRocket\Pro\Services\TemplateRouter` enabled).
+Or, instead of using WordPress templates you can do this with a [route-template](/docs/v7/route-templates/) in your `routes/public.php` file (be sure you have the `\TypeRocket\Services\TemplateRouter` enabled).
 
 ```php
 <?php

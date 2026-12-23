@@ -15,7 +15,7 @@ Galaxy accepts five controller directives. You can also use the examples below a
 2. `thin` - Make a base controller with no methods.
 3. `post` - Make a controller with no methods extending the `WPPostController`.
 4. `term` - Make a controller with no methods extending the `WPTermController`.
-5. `template` - Make a controller extending the Pro `TemplateController`.
+5. `template` - Make a controller extending Core’s `TypeRocket\Controllers\TemplateController`. See [Route Templates](/docs/v7/route-templates/).
 
 ## Base Controller
 

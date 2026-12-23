@@ -19,7 +19,7 @@ WordPress’s `register_taxonomy()` is enough when you need a vocabulary for one
 tr_taxonomy('Publisher');
 ```
 
-The examples under [Apply: Post Types](#section-apply-post-types) attach Publisher to Book so editors can assign publishers while editing books.
+The examples under [Apply: Post Types](#section-apply-post-types) attach Publisher to Book so editors can assign publishers while editing books. To render the public publisher archive through a TypeRocket controller, see [Route a Term Archive](#section-route-a-term-archive).
 
 ### Custom plural form
 
@@ -333,3 +333,13 @@ By default, the model class for a taxonomy is automatically set to one using its
 $prodType = tr_taxonomy('Product Type');
 $prodType->setModelClass(\MyCustomNamspace\Models\ProductType::class);
 ```
+
+## Route a Term Archive
+
+When your TypeRocket Core application owns public rendering, enable the template router service and call `enableTemplateBypassRouting()` on the taxonomy.
+
+```php
+$publisher = tr_taxonomy('Publisher')->apply($book)->enableTemplateBypassRouting();
+```
+
+In the default app namespace, `PublisherTemplateController::archive()` returns the view for the term WordPress resolved. The controller can live in the TypeRocket application, and you can omit `taxonomy-publisher.php` for the matched requests. If the theme or a plugin needs that file, keep it and delegate to the controller. [Route Templates](/docs/v7/route-templates/)
