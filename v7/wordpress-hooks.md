@@ -240,7 +240,7 @@ Adjust the controls on a Repeater item before TypeRocket applies the field’s v
 
 **Arguments** `$controls`, the array keyed by control name, and `$repeater`, the `TypeRocket\Elements\Fields\Repeater` instance.
 
-**Return** The controls array. For an existing control, keep its CSS classes and accessibility attributes when changing its options. Use the [Repeater field’s control methods](/docs/v7/field-types/#section-repeaters-controls) to control visibility for one field.
+**Return** The controls array. For an existing control, keep its CSS classes and accessibility attributes when changing its options. Use the [Repeater field’s control methods](/docs/v7/field-repeater/#section-repeaters-controls) to control visibility for one field.
 
 ### typerocket_job_postpone_delay
 
@@ -256,4 +256,4 @@ Change the display title or URL for a Search field result after TypeRocket resol
 
 **Arguments** The title filter receives `($title, $value, $options, $error)`. The URL filter receives `($url, $value, $options, $error)`. `$value` depends on the lookup and may be a record object, a result array, or an ID. `$options` identifies the search source. `$error` is `true` if the lookup threw an exception. When a URL is unavailable, the URL argument can be empty or a WordPress error object.
 
-**Return** For the title filter, the display string, which may include markup. For the URL filter, a URL string or `null` when there is no URL. See [Search URL Filter](/docs/v7/field-types/#section-url-search-url-filter) for an example.
+**Return** For the title filter, the display string, which may include markup. For the URL filter, a URL string or `null` when there is no URL. See [Search URL Filter](/docs/v7/field-url/#section-url-search-url-filter) for an example.

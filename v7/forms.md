@@ -9,7 +9,7 @@ WordPress gives you an edit screen and a save flow for posts, terms, and users. 
 
 On a WordPress edit screen, render your fields inside the form the editor already provides. On a page you own, use `tr_form()` with `open()` and `close()` to render the whole HTML form. In either case, the resource you bind determines where the fields get their values.
 
-You can create a simple form that starts without data from a model. The examples below use the [Pro Editor field](/docs/v7/field-types/#section-editor).
+You can create a simple form that starts without data from a model. The examples below use the [Pro Editor field](/docs/v7/field-editor/).
 
 ```php
 // Bind no data to form 

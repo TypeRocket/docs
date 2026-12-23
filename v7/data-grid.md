@@ -14,7 +14,7 @@ Description: Build editable data tables in Core, validate nested Repeater and Ma
 | A private file with downloadable revisions | [CSV storage](#section-store-a-grid-as-a-private-csv) with `storeAsCsv()` and a registered context |
 | A table for each section of a page | [Matrix components](#section-data-grids-in-matrix) with their own forms |
 
-Choose a [Repeater](/docs/v7/field-types/#section-repeaters) when each row needs different controls such as an image, a date, and a link. Choose a grid when the cells contain text, numbers, or money. You can combine them, for example by giving each product variant its own price table.
+Choose a [Repeater](/docs/v7/field-repeater/) when each row needs different controls such as an image, a date, and a link. Choose a grid when the cells contain text, numbers, or money. You can combine them, for example by giving each product variant its own price table.
 
 ## Create a Data Grid
 
@@ -47,6 +47,22 @@ Use `title` for the heading and `type` for the values the column accepts. The de
 Try changing a heading in PHP after saving. The existing grid keeps its saved headings and types because `setColumns()` supplies starting values for new grids. Without column definitions, a new grid starts with two blank columns and one blank body row. To start with populated rows, supply the grid array through the bound model.
 
 Like other fields, `dataGrid($name, $attributes, $settings, $label)` accepts HTML attributes, field settings, and a label visibility flag. The name `Stock` produces the key `stock`. [Common field methods and groups](/docs/v7/fields/)
+
+### Inventory example
+
+**Included in Core.** Give editors a data table they can paste into from a spreadsheet. Each column accepts text, numbers, or money in a chosen currency. Editors can insert, duplicate, move, and remove rows or columns, then undo layout changes within the open grid.
+
+```php
+echo $form->dataGrid('Inventory')->setColumns([
+    'Item',
+    ['title' => 'Quantity', 'type' => 'number'],
+    ['title' => 'Unit Price', 'type' => 'money', 'currency' => 'USD'],
+])->setHeaderRowReadOnly()->setCsvImportEnabled();
+```
+
+The default value is an array of `columns` and `rows` with optional `column_types`. CSV import fills the editor. Save the form to persist the array. For private CSV files and revision history, use `storeAsCsv()` with a registered context. See [Data Grid](#section-saved-values) for storage, template output, and server validation.
+
+You can put more than one grid in a row or section. See [nested Repeaters](/docs/v7/data-grid/#section-validate-on-save-save-an-optional-grid-in-nested-repeaters) and [Matrix components](/docs/v7/data-grid/#section-data-grids-in-matrix).
 
 ## Headers and controls
 

@@ -31,7 +31,7 @@ See [Media Library Focal Points](/docs/v7/media-library-focal-points/) for the p
 
 ## Video player - !!
 
-**Pro only.** `tr_video($value, array $attributes = [])` returns the HTML for one [Video field](/docs/v7/field-types/#section-video). Pass the saved array from a post, a Repeater row, or a Matrix component. Echo the result where you want the player to appear.
+**Pro only.** `tr_video($value, array $attributes = [])` returns the HTML for one [Video field](/docs/v7/field-video/). Pass the saved array from a post, a Repeater row, or a Matrix component. Echo the result where you want the player to appear.
 
 ```php
 echo tr_video(tr_post_field('trailer'), [

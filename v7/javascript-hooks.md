@@ -77,6 +77,10 @@ jQuery(function ($) {
 - The `WeakSet` tracks the actual node. A second pass skips the same control, while a clone gets its own listener. A copied `data-initialized` attribute could cause a clone to skip setup.
 To check the result, type in an existing row and watch the character count change. Add a row, then duplicate a parent containing a nested row. Type different text in the original and the copy. Each counter should follow only the adjacent textarea.
 
+### Repeater, Builder, Matrix JavaScript Hook
+
+Built-in fields handle their own setup. For custom controls, register one [`TypeRocket.repeaterCallbacks` initializer](#section-repeater-and-matrix) and skip hidden row templates.
+
 ## JavaScript Helpers
 
 TypeRocket provides a helper object located at `window.trHelpers`. If you need to access these helpers from the front-end be sure you [have front-end mode enabled](/docs/v7/front-end-mode/).

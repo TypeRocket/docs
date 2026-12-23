@@ -126,7 +126,7 @@ $tabs->tab('Calls to Action', 'admin-links', [
 $tabs->render();
 ```
 
-In the view, `$data['buttons']` contains the rows in their saved order. Skip rows with a missing label or unusable URL. The first complete button can render as primary and the second as secondary, so moving a row also changes its emphasis. If a button's style needs to stay attached when it moves, add a style field to the row. `setLimit(2)` limits the editor. Validate the submitted count on the server if the limit is a save requirement. [Repeaters](/docs/v7/field-types/#section-repeaters)
+In the view, `$data['buttons']` contains the rows in their saved order. Skip rows with a missing label or unusable URL. The first complete button can render as primary and the second as secondary, so moving a row also changes its emphasis. If a button's style needs to stay attached when it moves, add a style field to the row. `setLimit(2)` limits the editor. Validate the submitted count on the server if the limit is a save requirement. [Repeaters](/docs/v7/field-repeater/)
 
 When buttons also have design or advanced settings, place a second set of tabs inside each Repeater row. Start the row on Content so changing a label or URL takes one step. Use the component’s form for both sets of tabs. [Tabbed buttons in a Repeater](/docs/v7/tabs/#section-tab-for-repeaters-tabbed-buttons)
 

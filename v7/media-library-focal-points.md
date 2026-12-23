@@ -64,7 +64,7 @@ Both helpers read the attachment’s current point when the template renders. If
 
 ## Override the point in a Pro field
 
-When you click **Use Image** in a [Background field](/docs/v7/field-types/#section-background), TypeRocket Pro copies the image’s current default into that field. With `responsive()`, desktop, tablet, and mobile all start at the same point.
+When you click **Use Image** in a [Background field](/docs/v7/field-background/), TypeRocket Pro copies the image’s current default into that field. With `responsive()`, desktop, tablet, and mobile all start at the same point.
 
 ```php
 echo $form->background('Hero')->responsive();

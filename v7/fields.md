@@ -50,7 +50,7 @@ echo $form->text(
 | Settings | `help` adds instructions below the input. |
 | Label visibility | `true` shows the label. Use `false` to hide the label or `setLabel()` to change the wording. |
 
-Two Pro fields take additional arguments after the name. [Button Group](/docs/v7/field-types/#section-button-group) requires a selection mode. [Icon](/docs/v7/field-types/#section-icon) requires a directory and accepts a public URL.
+Two Pro fields take additional arguments after the name. [Button Group](/docs/v7/field-button-group/) requires a selection mode. [Icon](/docs/v7/field-icon/) requires a directory and accepts a public URL.
 
 ## Field Name
 

@@ -73,12 +73,12 @@ Enable new options one field at a time. Check the saved keys in an existing post
 
 | Field | What to check when enabling the option |
 | --- | --- |
-| [Image](/docs/v7/field-types/#section-image-light-and-dark-images) · Core | `colorModes()` keeps `logo` as the light attachment ID and adds `logo_dark`. Check for a name collision and include both keys in model write rules. A missing dark value inherits the original in the editor. An explicit `0` means cleared. |
-| [Background](/docs/v7/field-types/#section-background) · Pro | `responsive()` keeps `id`, `x`, and `y`. Read `tablet` and `mobile` when present and fall back to the original point for older content. |
-| [Color](/docs/v7/field-types/#section-color-transparency) · Core | With `allowAlpha()` your validator and storage must accept both six and eight hex digits after `#`. |
-| [Radio](/docs/v7/field-types/#section-radio-other-option) · Core | `allowOther()` can submit custom text under the same name. Update strict option lists before accepting free text. |
-| [Button Group](/docs/v7/field-types/#section-button-group) · Pro | Keep the stored option values when replacing a Radio with a single-choice group. Multiple selection submits a list or an empty string. |
-| [Repeaters](/docs/v7/field-types/#section-repeaters-row-numbers) · Core | `showRowNumbers()` changes the display only. Preserve saved row keys when modifying a nested field. |
+| [Image](/docs/v7/field-image/#section-image-light-and-dark-images) · Core | `colorModes()` keeps `logo` as the light attachment ID and adds `logo_dark`. Check for a name collision and include both keys in model write rules. A missing dark value inherits the original in the editor. An explicit `0` means cleared. |
+| [Background](/docs/v7/field-background/) · Pro | `responsive()` keeps `id`, `x`, and `y`. Read `tablet` and `mobile` when present and fall back to the original point for older content. |
+| [Color](/docs/v7/field-color/#section-color-transparency) · Core | With `allowAlpha()` your validator and storage must accept both six and eight hex digits after `#`. |
+| [Radio](/docs/v7/field-radio/#section-radio-other-option) · Core | `allowOther()` can submit custom text under the same name. Update strict option lists before accepting free text. |
+| [Button Group](/docs/v7/field-button-group/) · Pro | Keep the stored option values when replacing a Radio with a single-choice group. Multiple selection submits a list or an empty string. |
+| [Repeaters](/docs/v7/field-repeater/#section-repeaters-row-numbers) · Core | `showRowNumbers()` changes the display only. Preserve saved row keys when modifying a nested field. |
 | [Data Grid](/docs/v7/data-grid/) · Core | Start with the array format. `setCsvImportEnabled()` fills the grid from a file and keeps the saved array format. `storeAsCsv()` requires a private storage path and context. Plan how to move existing data before switching storage. |
 
 For the complete list, see [Core and Pro field types](/docs/v7/field-types/). New controls such as [label tooltips](/docs/v7/fields/#section-help-text-label-tooltips) are opt-in.
